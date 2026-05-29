@@ -11,8 +11,8 @@
 - [x] Initialize Git repository with Unity `.gitignore`
 - [x] Establish folder structure: Scripts, Scenes, Art, Audio, Prefabs, Animations
 - [x] Install Unity (LTS) and create a new 2D project
-- [ ] Configure project settings: resolution, aspect ratio, physics layers, tag definitions
-- [ ] Select and import 2D physics/tilemap pipeline (Unity built-in Tilemap)
+- [x] Configure project settings: resolution, aspect ratio, physics layers, tag definitions
+- [x] Select and import 2D physics/tilemap pipeline (Unity built-in Tilemap)
 
 ---
 
