@@ -7,9 +7,10 @@
 
 ## Phase 1: Project Foundation
 
-- [x] Install Unity (LTS) and create a new 2D project
+- [x] Create HANDOVER.md and establish multi-AI workflow protocol
 - [x] Initialize Git repository with Unity `.gitignore`
 - [x] Establish folder structure: Scripts, Scenes, Art, Audio, Prefabs, Animations
+- [x] Install Unity (LTS) and create a new 2D project
 - [ ] Configure project settings: resolution, aspect ratio, physics layers, tag definitions
 - [ ] Select and import 2D physics/tilemap pipeline (Unity built-in Tilemap)
 
@@ -107,14 +108,6 @@
 - [ ] Build settings: resolution, fullscreen, audio levels
 - [ ] Playtest each area end-to-end
 - [ ] Export build for target platform(s)
-
----
-
-## Discovered Goals
-
-> Goals added during development that were not in the original plan.
-
-- [ ] Write HANDOVER.md protocol and establish multi-AI workflow
 
 ---
 

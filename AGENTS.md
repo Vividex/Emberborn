@@ -38,6 +38,7 @@ If the other platform is better suited, say so before editing.
 
 ## HANDOVER.md
 Before starting work:
+- Read GOALS.md to review current progress and priorities.
 - Read HANDOVER.md if present.
 - Check git status.
 
