@@ -494,3 +494,56 @@ Small targeted patch. Touch only these files:
 ### Risk Level
 
 **Low** — additive change, no existing logic modified.
+
+---
+
+## Codex Update
+
+**Date:** 2026-05-30
+**Agent:** Codex (targeted implementation)
+**Status:** Jump mechanic patch implemented — Unity Editor verification pending
+
+### Files Inspected
+
+| File | Notes |
+|------|-------|
+| `GOALS.md` | Confirmed Phase 2 jump goal is pending |
+| `HANDOVER.md` | Read latest Claude jump handoff |
+| `Assets/Scripts/Player/PlayerController.cs` | Reviewed existing movement/float/dash logic and preserved existing `linearVelocity` changes |
+| `Assets/Scripts/Player/EmberInputActions.inputactions` | Reviewed current Move/Dash/Float actions and bindings |
+| `Assets/Animations/Player/PlayerAnimator.controller` | Reviewed existing parameters/states/transitions |
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `Assets/Scripts/Player/PlayerController.cs` | Added `JumpForce`, `jumpAction`, grounded/dash-gated upward impulse, and `isJumping` animator bool updates |
+| `Assets/Scripts/Player/EmberInputActions.inputactions` | Added `Jump` button action bound to W, Up Arrow, and Gamepad South |
+| `Assets/Animations/Player/PlayerAnimator.controller` | Added `isJumping` bool parameter, `Jump` state, Any State -> Jump transition, and Jump -> Idle return transition |
+| `HANDOVER.md` | Added this Codex update |
+
+### Summary of Findings
+
+- Jump is now distinct from float: W/Up Arrow/Gamepad South requests a grounded impulse, while Space still controls floating.
+- W and Up Arrow remain part of the Move composite, but only the x-axis is consumed for horizontal movement, so the overlapping vertical binding should not affect current movement logic.
+- `GOALS.md` was intentionally left unchanged because Unity play-mode verification has not been completed.
+- Existing uncommitted `linearVelocity` changes in `PlayerController.cs` were present before this Codex turn and were preserved.
+
+### Tests Performed
+
+- Parsed `Assets/Scripts/Player/EmberInputActions.inputactions` with PowerShell `ConvertFrom-Json`.
+- Verified Jump action bindings for W, Up Arrow, and Gamepad South.
+- Verified `PlayerController.cs` contains the jump action wiring, grounded/dash guard, upward impulse, and `isJumping` animator update.
+- Verified `PlayerAnimator.controller` contains the `isJumping` parameter, `Jump` state, Any State transition, and no-exit-time jump transitions.
+- Attempted local Unity script compilation with bundled compiler tools; blocked by local Mono/Roslyn runtime errors before script compilation.
+- Unity play-mode verification was not performed because Unity Editor processes were already running.
+
+### Risk Level
+
+**Medium** — targeted implementation is present, but Unity import/compile/play verification is still pending.
+
+### Next Recommended Action
+
+1. In Unity, open `Assets/Scenes/PlayerTest.unity`.
+2. Press Play and verify W/Up Arrow jump from ground only, Space floats mid-air, and jump + Space combines correctly.
+3. If verification passes, mark the Phase 2 jump goal complete in `GOALS.md`.

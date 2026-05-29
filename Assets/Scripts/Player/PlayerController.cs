@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 public sealed class PlayerController : MonoBehaviour
 {
     private const float MoveSpeed = 5f;
+    private const float JumpForce = 10f;
     private const float DashForce = 12f;
     private const float DashDuration = 0.2f;
     private const float DashCooldown = 1f;
@@ -21,6 +22,7 @@ public sealed class PlayerController : MonoBehaviour
     private Rigidbody2D rb;
     private Animator animator;
     private InputAction moveAction;
+    private InputAction jumpAction;
     private InputAction dashAction;
     private InputAction floatAction;
     private Vector2 moveInput;
@@ -45,6 +47,7 @@ public sealed class PlayerController : MonoBehaviour
         }
 
         moveAction = inputActions.FindAction("Move", true);
+        jumpAction = inputActions.FindAction("Jump", true);
         dashAction = inputActions.FindAction("Dash", true);
         floatAction = inputActions.FindAction("Float", true);
     }
@@ -52,6 +55,7 @@ public sealed class PlayerController : MonoBehaviour
     private void OnEnable()
     {
         moveAction?.Enable();
+        jumpAction?.Enable();
         dashAction?.Enable();
         floatAction?.Enable();
     }
@@ -59,6 +63,7 @@ public sealed class PlayerController : MonoBehaviour
     private void OnDisable()
     {
         moveAction?.Disable();
+        jumpAction?.Disable();
         dashAction?.Disable();
         floatAction?.Disable();
     }
@@ -70,6 +75,11 @@ public sealed class PlayerController : MonoBehaviour
         if (dashAction.WasPressedThisFrame())
         {
             TryDash();
+        }
+
+        if (jumpAction.WasPressedThisFrame() && isGrounded && !isDashing)
+        {
+            rb.AddForce(Vector2.up * JumpForce, ForceMode2D.Impulse);
         }
     }
 
@@ -102,7 +112,7 @@ public sealed class PlayerController : MonoBehaviour
             facingDirection = moveX > 0f ? 1 : -1;
         }
 
-        rb.velocity = new Vector2(moveX * MoveSpeed, rb.velocity.y);
+        rb.linearVelocity = new Vector2(moveX * MoveSpeed, rb.linearVelocity.y);
     }
 
     private void ApplyFloat()
@@ -110,9 +120,9 @@ public sealed class PlayerController : MonoBehaviour
         isFloating = floatAction.IsPressed();
         rb.gravityScale = isFloating ? FloatGravity : NormalGravity;
 
-        if (isFloating && rb.velocity.y > MaxFloatUpwardVelocity)
+        if (isFloating && rb.linearVelocity.y > MaxFloatUpwardVelocity)
         {
-            rb.velocity = new Vector2(rb.velocity.x, MaxFloatUpwardVelocity);
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, MaxFloatUpwardVelocity);
         }
     }
 
@@ -128,7 +138,7 @@ public sealed class PlayerController : MonoBehaviour
         dashEndTime = Time.time + DashDuration;
         nextDashTime = Time.time + DashCooldown;
         rb.gravityScale = 0f;
-        rb.velocity = new Vector2(facingDirection * DashForce, 0f);
+        rb.linearVelocity = new Vector2(facingDirection * DashForce, 0f);
     }
 
     private void EndDash()
@@ -150,10 +160,11 @@ public sealed class PlayerController : MonoBehaviour
 
     private void UpdateAnimator()
     {
-        animator.SetFloat("velocityX", Mathf.Abs(rb.velocity.x));
+        animator.SetFloat("velocityX", Mathf.Abs(rb.linearVelocity.x));
         animator.SetBool("isGrounded", isGrounded);
         animator.SetBool("isFloating", isFloating);
         animator.SetBool("isDashing", isDashing);
+        animator.SetBool("isJumping", !isGrounded && !isFloating && !isDashing);
     }
 
     private void OnDrawGizmosSelected()
