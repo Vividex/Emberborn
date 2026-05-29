@@ -23,7 +23,7 @@
 - [x] Implement Dash with cooldown
 - [x] Set up Animator Controller: idle, move, dash states
 - [x] Create PlayerController script as central input handler
-- [ ] Implement Jump — grounded upward impulse, distinct from float
+- [x] Implement Jump — grounded upward impulse, distinct from float
 
 ---
 

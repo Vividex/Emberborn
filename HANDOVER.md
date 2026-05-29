@@ -547,3 +547,85 @@ Small targeted patch. Touch only these files:
 1. In Unity, open `Assets/Scenes/PlayerTest.unity`.
 2. Press Play and verify W/Up Arrow jump from ground only, Space floats mid-air, and jump + Space combines correctly.
 3. If verification passes, mark the Phase 2 jump goal complete in `GOALS.md`.
+
+---
+
+## Claude Update
+
+**Date:** 2026-05-30
+**Agent:** Claude (architecture review / planning)
+**Status:** Phase 2 fully complete — handing off Phase 3 Fire Ability System to Codex
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `GOALS.md` | Jump marked complete; Phase 2 fully done |
+| `HANDOVER.md` | This update |
+
+### Test Results
+
+| Test | Result |
+|------|--------|
+| Jump from ground (W / Up Arrow) | Pass |
+| Jump blocked in mid-air | Pass |
+| Jump + hold Space (float combo) | Pass |
+| Jump blocked during dash | Pass |
+
+### Risk Level
+
+**Low** — all Phase 2 mechanics verified in play mode.
+
+---
+
+## Phase 3 Handoff — FOR CODEX
+
+**Task:** Implement the Fire Ability System. Additive only — do not modify PlayerController.cs or HealthComponent.cs.
+
+### Files to Create
+
+**`Assets/Scripts/Abilities/AbilitySystem.cs`**
+- MonoBehaviour, goes on Player GameObject
+- Tracks unlocked abilities via `[Flags]` enum:
+  `None = 0, Ignite = 1, Burn = 2`
+- Public method: `bool IsUnlocked(Ability ability)`
+- Default: all abilities unlocked for testing
+- No ProgressionManager dependency yet — that comes in Phase 4
+
+**`Assets/Scripts/Abilities/IgniteAbility.cs`**
+- MonoBehaviour, goes on Player; `[RequireComponent(typeof(AbilitySystem))]`
+- Reads `Interact` input action (Button, binding: F key) — add to `EmberInputActions.inputactions`
+- On `Interact` pressed: `Physics2D.OverlapCircleAll` around player position (radius 1f) against `Interactable` layer (11)
+- For each hit: if tagged `Igniteable` and `AbilitySystem.IsUnlocked(Ability.Ignite)` → call `hit.GetComponent<Igniteable>().OnIgnited()`
+
+**`Assets/Scripts/Abilities/BurnAbility.cs`**
+- MonoBehaviour, goes on Player; `[RequireComponent(typeof(AbilitySystem))]`
+- `OnTriggerStay2D`: if other tagged `Burnable` and `Burn` unlocked → call `other.GetComponent<Burnable>().OnBurned()`
+- Uses PlayerHitbox collider (layer 8) as the trigger — no new collider needed
+
+**`Assets/Scripts/Abilities/Igniteable.cs`**
+- MonoBehaviour, receiver component placed on environment objects
+- `public UnityEvent OnIgnitedEvent`
+- `public void OnIgnited()` → invokes `OnIgnitedEvent`
+
+**`Assets/Scripts/Abilities/Burnable.cs`**
+- MonoBehaviour, receiver component placed on environment objects
+- `public UnityEvent OnBurnedEvent`
+- `public void OnBurned()` → invokes `OnBurnedEvent`, then `Destroy(gameObject)`
+
+### Test Scene Setup
+
+In `PlayerTest.unity`, add two test objects to verify:
+1. A `GameObject` tagged `Igniteable`, layer `Interactable` (11), with `Igniteable.cs` — stand near it and press F, confirm `OnIgnitedEvent` fires (log it)
+2. A `GameObject` tagged `Burnable`, layer `Interactable` (11), with `Burnable.cs` and a `BoxCollider2D (trigger)` — walk into it, confirm it is destroyed
+
+### After Implementation
+
+- Verify zero Console errors
+- Confirm both test objects behave correctly in play mode
+- Mark Phase 3 steps 1–4 complete in `GOALS.md`
+- Update `HANDOVER.md`
+
+### Risk Level
+
+**Low** — fully additive, no existing scripts modified except EmberInputActions.inputactions.
