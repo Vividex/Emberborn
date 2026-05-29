@@ -18,11 +18,11 @@
 
 ## Phase 2: Core Player System
 
-- [ ] Create Player GameObject with Rigidbody2D and Collider2D
-- [ ] Implement basic movement: left, right, float (modified gravity), down
-- [ ] Implement Dash with cooldown
-- [ ] Set up Animator Controller: idle, move, dash states
-- [ ] Create PlayerController script as central input handler
+- [x] Create Player GameObject with Rigidbody2D and Collider2D
+- [x] Implement basic movement: left, right, float (modified gravity), down
+- [x] Implement Dash with cooldown
+- [x] Set up Animator Controller: idle, move, dash states
+- [x] Create PlayerController script as central input handler
 
 ---
 
