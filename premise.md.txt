@@ -1,0 +1,138 @@
+Emberborn
+
+A story-driven side/vertical scrolling action-adventure.
+
+Premise
+
+Long ago, the world was kept alive by the Eternal Flame.
+
+The flame was shattered into fragments and scattered across the realm.
+
+You are a newborn fire spirit, one of the last living Embers.
+
+As the world grows colder, ancient creatures awaken and darkness spreads.
+
+Your mission is to recover the lost Flame Fragments and restore the Eternal Flame.
+
+Main Character
+
+Starts as a tiny living ember.
+
+Abilities:
+
+Float
+Dash
+Ignite objects
+Burn obstacles
+
+As the story progresses:
+
+Emberling
+
+Small and weak.
+
+Flamekin
+
+Humanoid fire spirit.
+
+Infernal Guardian
+
+Armoured fire warrior.
+
+Phoenix Form
+
+Late-game transformation.
+
+This gives a strong sense of progression without changing the core character.
+
+Gameplay
+
+Movement:
+
+Left
+Right
+Up
+Down
+Dash
+
+Levels mix:
+
+Exploration
+Puzzles
+Combat
+Platforming
+
+You might:
+
+Light ancient torches
+Melt ice barriers
+Activate machinery
+Escort NPCs
+Defeat bosses
+World Areas
+Ashen Forest
+
+Beginning zone.
+
+Burn thorn barriers.
+Meet first allies.
+
+Frozen Wastes
+
+Your fire powers become crucial.
+
+Melt pathways.
+Fight ice creatures.
+
+Sunken Forge
+
+Ancient dwarven machinery.
+
+Restore power.
+Unlock upgrades.
+
+Hollow Volcano
+
+Birthplace of your species.
+
+Major story revelations.
+
+Eternal Citadel
+
+Final area.
+
+Restore the Eternal Flame.
+
+Supporting Characters
+Cinder
+
+An old fire spirit mentor.
+
+Bramble
+
+A plant creature that distrusts fire.
+
+Frost King
+
+Not actually evil.
+Believes the world should remain frozen.
+
+Ash Mother
+
+Leader of the surviving fire spirits.
+
+Story Twist
+
+The Eternal Flame wasn't stolen.
+
+It was deliberately extinguished.
+
+Long ago, the fire spirits nearly destroyed the world through unchecked expansion.
+
+The player eventually discovers that restoring the Flame completely may be the wrong choice.
+
+The ending becomes a choice:
+
+Restore the Flame.
+Preserve the balance.
+Let the world enter a new age.
