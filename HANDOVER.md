@@ -436,3 +436,61 @@ States: `Idle`, `Run`, `Float`, `Dash` — use placeholder sprites for now. No e
 ### Next Recommended Action
 
 Hand off Phase 3 to Codex: Fire Ability System — AbilitySystem component, Ignite, Burn, and interaction layer.
+
+---
+
+## Claude Update
+
+**Date:** 2026-05-30
+**Agent:** Claude (architecture review / planning)
+**Status:** Jump mechanic identified as missing from Phase 2 — handing off to Codex
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `GOALS.md` | Added missing jump goal to Phase 2 |
+| `HANDOVER.md` | This update |
+
+### Summary
+
+Jump (upward impulse from ground) was missing from the player implementation. Float (reduced gravity) is present but is a distinct mechanic — jump gets the player airborne, float lets them glide. Both can combine: jump then hold Space.
+
+### Jump Spec — FOR CODEX
+
+Small targeted patch. Touch only these files:
+- `Assets/Scripts/Player/PlayerController.cs`
+- `Assets/Scripts/Player/EmberInputActions.inputactions`
+- `Assets/Animations/Player/PlayerAnimator.controller`
+
+**Input action to add (EmberInputActions.inputactions):**
+
+| Action | Type | Bindings |
+|--------|------|---------|
+| `Jump` | Button | W, Up Arrow, Gamepad South |
+
+**PlayerController.cs changes:**
+
+- Add constant: `float JumpForce = 10f`
+- Add field: `InputAction jumpAction`
+- Wire in `Awake`, enable/disable in `OnEnable`/`OnDisable`
+- In `Update`: `if (jumpAction.WasPressedThisFrame() && isGrounded && !isDashing)` → `rb.AddForce(Vector2.up * JumpForce, ForceMode2D.Impulse)`
+- Add Animator bool parameter `isJumping` — true when `!isGrounded && !isFloating && !isDashing`
+- Drive `isJumping` in `UpdateAnimator()`
+
+**Animator changes:**
+
+- Add `isJumping` Bool parameter
+- Add `Jump` state
+- Transition from Any State → Jump when `isJumping = true`
+
+**After implementation:**
+
+- Open `PlayerTest.unity`, press Play
+- Verify: W/Up Arrow jumps from ground only, Space mid-air floats, jump + Space combines correctly
+- Mark `GOALS.md` jump item complete if all pass
+- Update `HANDOVER.md`
+
+### Risk Level
+
+**Low** — additive change, no existing logic modified.
