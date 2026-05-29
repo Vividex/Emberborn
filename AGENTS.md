@@ -10,8 +10,20 @@
 - Use `apply_patch` for manual text edits.
 - Do not install external tools or packages unless explicitly approved.
 - Preserve existing gameplay unless the approved step requires changing it.
+- Before platform-specific work, confirm the active target platform and required Unity modules.
 - After JavaScript changes, run syntax checks with `node --check` over the scripts.
 - Keep final summaries concise and include what was verified.
+
+# Platform Planning
+
+- Primary development target is Windows/Unity Editor.
+- Android and iOS builds are planned later, so avoid Windows-only assumptions.
+- Keep input systems abstracted so keyboard, controller, and touch controls can coexist.
+- Design UI for scalable phone/tablet aspect ratios from the start.
+- Keep performance mobile-conscious: avoid excessive particles, lighting, physics, texture sizes, and post-processing.
+- Do not install Android/iOS Unity modules unless explicitly approved.
+- iOS final builds require macOS/Xcode/Apple signing; treat iOS as a later build pipeline task.
+- Keep build outputs outside the project folder where possible.
 
 # Multi-AI Workflow Rules
 
@@ -81,6 +93,17 @@ Before edits:
 After edits:
 - run git status
 - summarize changed files
+
+## Git Commit Reminders
+Prompt the user to commit after any of the following:
+- A phase or sub-phase in GOALS.md is marked complete
+- A new script, prefab, or scene is created and verified working
+- A bug is fixed and confirmed resolved
+- HANDOVER.md is updated at the end of a session
+- Any config or package change that leaves the project in a clean, stable state
+
+When recommending a commit, say:
+> "Recommend committing now — [one-line reason]."
 
 ---
 
