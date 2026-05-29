@@ -319,3 +319,67 @@ States: `Idle`, `Run`, `Float`, `Dash` — use placeholder sprites for now. No e
 - Place Player prefab in a test scene and verify: left/right movement, dash with cooldown, float while Space held
 - Update `GOALS.md`: mark Phase 2 steps 1–5 as complete if all pass
 - Update `HANDOVER.md` with files changed and test results
+
+---
+
+## Codex Update
+
+**Date:** 2026-05-30
+**Agent:** Codex (targeted implementation)
+**Status:** Phase 2 Player implementation files added — Unity Editor verification still pending
+
+### Files Inspected
+
+| File | Notes |
+|------|-------|
+| `AGENTS.md` | Reviewed workflow rules before work |
+| `GOALS.md` | Reviewed Phase 2 tasks; left unchecked because Unity play verification did not complete |
+| `HANDOVER.md` | Read Claude Phase 2 handoff and appended this update |
+| `Packages/manifest.json` | Confirmed Input System package is present |
+| `ProjectSettings/TagManager.asset` | Found custom tags/layers missing locally despite handover note |
+| `Library/PackageCache/*` | Used local Unity package samples for prefab/controller/animation YAML reference |
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `Assets/Scripts/Player/PlayerController.cs` | Added Input System movement, float, dash cooldown, ground check, animator parameter updates |
+| `Assets/Scripts/Core/HealthComponent.cs` | Added generic reusable health component with damage/heal/death events |
+| `Assets/Scripts/Player/EmberInputActions.inputactions` | Added Move, Dash, and Float actions with keyboard bindings |
+| `Assets/Art/Sprites/Player/PlayerPlaceholder.png` | Added simple placeholder player sprite |
+| `Assets/Animations/Player/PlayerAnimator.controller` | Added Idle, Run, Float, and Dash states with no-exit-time transitions |
+| `Assets/Animations/Player/PlayerIdle.anim` | Added placeholder sprite animation clip |
+| `Assets/Animations/Player/PlayerRun.anim` | Added placeholder sprite animation clip |
+| `Assets/Animations/Player/PlayerFloat.anim` | Added placeholder sprite animation clip |
+| `Assets/Animations/Player/PlayerDash.anim` | Added placeholder sprite animation clip |
+| `Assets/Prefabs/Player/Player.prefab` | Added Player prefab hierarchy, Rigidbody2D, CapsuleCollider2D, Animator, scripts, GroundCheck, and HitboxAnchor |
+| `Assets/Scenes/PlayerTest.unity` | Added test scene with camera, ground collider, and Player prefab instance |
+| `ProjectSettings/TagManager.asset` | Added required Phase 1 tags/layers needed by Player prefab and ground checks |
+| `*.meta` files for new assets | Added stable Unity GUID metadata |
+| `HANDOVER.md` | Added this Codex update |
+
+### Summary of Findings
+
+- Local `ProjectSettings/TagManager.asset` did not include the tags/layers listed in Claude's Phase 1 summary, so the required Phase 2 layer/tag setup was added.
+- Two Unity Editor processes were already running, and the batchmode attempt did not produce a usable verification log.
+- The Player prefab references the input actions asset, animator controller, placeholder sprite, ground check transform, and required script GUIDs.
+- `GOALS.md` was intentionally not marked complete because Unity console/play verification has not passed yet.
+
+### Tests Performed
+
+- Parsed `Assets/Scripts/Player/EmberInputActions.inputactions` with PowerShell `ConvertFrom-Json`.
+- Checked serialized GUID references in prefab, scene, controller, and metadata with `rg` / `Select-String`.
+- Checked Animator state names, parameters, and no-exit-time transition flags with `Select-String`.
+- Checked Player prefab layer/tag/component serialization with `Select-String`.
+- Attempted to compile `PlayerController.cs` and `HealthComponent.cs` with Unity's bundled C# compiler; blocked by missing/load-failing `System.Text.Encoding.CodePages` dependency in the shell.
+- Unity play-mode verification was not performed because the Editor was already running/locked and no fresh `Editor.log` was written for this session.
+
+### Risk Level
+
+**Medium** — implementation files are present, but Unity has not yet imported/compiled/played them in an Editor session.
+
+### Next Recommended Action
+
+1. In the open Unity Editor, let assets import and check Console for compile/import errors.
+2. Open `Assets/Scenes/PlayerTest.unity` and verify left/right movement, dash cooldown, and held-space float.
+3. If verification passes, mark Phase 2 steps 1–5 complete in `GOALS.md`.
