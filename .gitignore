@@ -54,8 +54,7 @@ desktop.ini
 # Visual Studio Code
 .vscode/
 
-# NuGet
-packages/
+# NuGet (note: Unity's Packages/ folder must NOT be ignored)
 *.nupkg
 
 # Asset Store tools
