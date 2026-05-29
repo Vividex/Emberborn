@@ -164,3 +164,158 @@ None — no runnable code exists yet.
 3. On first open Unity will resolve packages and generate `Library/` and `ProjectSettings.asset`
 4. Configure project settings: resolution, physics layers, tags (Phase 1, step 4)
 5. Hand off Phase 2 player implementation to Codex
+
+---
+
+## Claude Update
+
+**Date:** 2026-05-30
+**Agent:** Claude (architecture review / planning)
+**Status:** Phase 1 complete — handing off Phase 2 Player implementation to Codex
+
+### Files Inspected
+
+| File | Notes |
+|------|-------|
+| `GOALS.md` | Phase 1 marked complete |
+| `Packages/manifest.json` | Fixed — removed incompatible spriteshape, updated tilemap.extras to 7.0.1 |
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `Packages/manifest.json` | Removed `com.unity.2d.spriteshape` (incompatible with Unity 6000.4.9f1); tilemap.extras updated to 7.0.1 |
+| `GOALS.md` | Phase 1 steps 4 and 5 marked complete |
+
+### Commits This Session
+
+| Hash | Message |
+|------|---------|
+| `325cd88` | Remove com.unity.2d.spriteshape — incompatible with Unity 6000.4.9f1 |
+| `0fc5741` | Complete Phase 1 — project settings, layers, tags, tilemap pipeline |
+
+### Phase 1 Summary
+
+- Unity 6000.4.9f1 running clean, no compile errors
+- Tags added: `Igniteable`, `Burnable`, `FlameFragment`, `Checkpoint`, `NPC` (`Player` is Unity built-in)
+- Layers added: `Player` (6), `Enemy` (7), `PlayerHitbox` (8), `EnemyHitbox` (9), `Ground` (10), `Interactable` (11), `Hazard` (12), `FlameFragment` (13)
+- Physics 2D collision matrix configured — hitbox self-collisions and irrelevant pairs disabled
+- 2D Tilemap + Tilemap Extras confirmed installed
+
+### Risk Level
+
+**Low** — no scripts or assets yet.
+
+---
+
+## Phase 2 Handoff — FOR CODEX
+
+**Task:** Implement the core Player system. Do not deviate from this spec without checking back.
+
+### GameObject Hierarchy
+
+Create a Prefab at `Assets/Prefabs/Player/Player.prefab`:
+
+```
+Player                        (Tag: Player, Layer: Player)
+├── SpriteRenderer
+├── Rigidbody2D
+├── CapsuleCollider2D
+├── Animator
+├── PlayerController.cs
+├── HealthComponent.cs
+├── GroundCheck                (empty child, positioned at feet)
+│   └── CircleCollider2D      (trigger, radius 0.15)
+└── HitboxAnchor              (empty child)
+    └── BoxCollider2D         (trigger, Layer: PlayerHitbox)
+```
+
+### Rigidbody2D Settings
+
+| Field | Value |
+|-------|-------|
+| Body Type | Dynamic |
+| Collision Detection | Continuous |
+| Freeze Rotation Z | true |
+| Gravity Scale | 2 |
+| Linear Drag | 0 |
+
+### Script 1 — `Assets/Scripts/Player/PlayerController.cs`
+
+- Input via Unity Input System (`EmberInputActions` asset)
+- Input actions: `Move` (Value/Vector2), `Dash` (Button), `Float` (Button, held)
+- Movement runs in `FixedUpdate`
+- Ground detection via `Physics2D.OverlapCircle` on `GroundCheck` position against `Ground` layer (10), radius `0.15f`
+
+Constants:
+
+```csharp
+float moveSpeed     = 5f;
+float dashForce     = 12f;
+float dashDuration  = 0.2f;
+float dashCooldown  = 1f;
+float floatGravity  = 0.3f;
+float normalGravity = 2f;
+```
+
+Behaviour:
+
+| Action | Implementation |
+|--------|---------------|
+| Move | `rb.velocity = new Vector2(moveInput * moveSpeed, rb.velocity.y)` |
+| Float (held) | `rb.gravityScale = floatGravity`, clamp upward velocity |
+| Float (released) | `rb.gravityScale = normalGravity` |
+| Dash | Set velocity to `dashForce` in facing direction; `gravityScale = 0` for `dashDuration`; enforce `dashCooldown` |
+
+### Script 2 — `Assets/Scripts/Core/HealthComponent.cs`
+
+```csharp
+float maxHealth
+float currentHealth
+UnityEvent OnDamaged
+UnityEvent OnDeath
+
+void TakeDamage(float amount)
+void Heal(float amount)
+void Die()
+```
+
+Shared component — will be reused on enemies. Keep it generic with no player-specific logic.
+
+### Input Asset
+
+Create `Assets/Scripts/Player/EmberInputActions.inputactions`:
+
+| Action | Type | Bindings |
+|--------|------|---------|
+| Move | Value / Vector2 | WASD + Arrow Keys |
+| Dash | Button | Left Shift |
+| Float | Button | Space |
+
+### Animator Controller
+
+Create `Assets/Animations/Player/PlayerAnimator.controller`:
+
+| Parameter | Type |
+|-----------|------|
+| `velocityX` | Float |
+| `isGrounded` | Bool |
+| `isFloating` | Bool |
+| `isDashing` | Bool |
+
+States: `Idle`, `Run`, `Float`, `Dash` — use placeholder sprites for now. No exit time on transitions.
+
+### Layer Assignments
+
+| Object | Layer |
+|--------|-------|
+| Player root | `Player` (6) |
+| HitboxAnchor child | `PlayerHitbox` (8) |
+| GroundCheck child | `Player` (6) |
+
+### After Implementation
+
+- Run `node --check` is not applicable (C# project) — use Unity's console to verify zero errors
+- Place Player prefab in a test scene and verify: left/right movement, dash with cooldown, float while Space held
+- Update `GOALS.md`: mark Phase 2 steps 1–5 as complete if all pass
+- Update `HANDOVER.md` with files changed and test results
