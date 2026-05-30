@@ -629,3 +629,115 @@ In `PlayerTest.unity`, add two test objects to verify:
 ### Risk Level
 
 **Low** — fully additive, no existing scripts modified except EmberInputActions.inputactions.
+
+---
+
+## Codex Update
+
+**Date:** 2026-05-30
+**Agent:** Codex (targeted implementation)
+**Status:** Phase 3 Fire Ability System implemented — Unity licensing blocked full play-mode verification
+
+### Files Inspected
+
+| File | Notes |
+|------|-------|
+| `GOALS.md` | Confirmed Phase 3 steps remain pending |
+| `HANDOVER.md` | Read latest Claude Phase 3 handoff |
+| `Assets/Prefabs/Player/Player.prefab` | Reviewed existing Player component and hitbox setup |
+| `Assets/Scenes/PlayerTest.unity` | Reviewed current test scene before adding ability test objects |
+| `Assets/Scripts/Player/EmberInputActions.inputactions` | Reviewed existing input actions before adding Interact |
+| `ProjectSettings/TagManager.asset` | Confirmed `Igniteable`, `Burnable`, and `Interactable` layer exist |
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `Assets/Scripts/Abilities/AbilitySystem.cs` | Added `[Flags]` ability enum and default-unlocked ability tracker |
+| `Assets/Scripts/Abilities/IgniteAbility.cs` | Added F-key Interact handling and nearby Igniteable detection on Interactable layer |
+| `Assets/Scripts/Abilities/BurnAbility.cs` | Added trigger-stay Burnable detection using unlocked Burn ability |
+| `Assets/Scripts/Abilities/Igniteable.cs` | Added receiver component with `OnIgnitedEvent` and debug log |
+| `Assets/Scripts/Abilities/Burnable.cs` | Added receiver component with `OnBurnedEvent`, debug log, and destroy behavior |
+| `Assets/Scripts/Player/EmberInputActions.inputactions` | Added `Interact` button action bound to F |
+| `Assets/Prefabs/Player/Player.prefab` | Added `AbilitySystem`, `IgniteAbility`, and `BurnAbility` components to Player |
+| `Assets/Scenes/PlayerTest.unity` | Added `Test Igniteable` and `Test Burnable` objects on Interactable layer |
+| `*.meta` files for new scripts | Added stable Unity GUID metadata |
+| `HANDOVER.md` | Added this Codex update |
+
+### Summary of Findings
+
+- Phase 3 implementation is additive and does not modify `PlayerController.cs` or `HealthComponent.cs`.
+- Player prefab now has the ability components and shares the existing `EmberInputActions` asset.
+- `Test Igniteable` is within the 1 unit interaction radius of the Player spawn and logs when ignited.
+- `Test Burnable` is placed to the right of the Player spawn and should destroy itself when the PlayerHitbox trigger overlaps it.
+- `GOALS.md` was intentionally left unchanged because Unity play-mode verification has not completed.
+- Unity batchmode reached assembly reload and did not report C# compiler errors in the verification logs, but it did not exit cleanly because Unity Licensing repeatedly timed out.
+
+### Tests Performed
+
+- Parsed `Assets/Scripts/Player/EmberInputActions.inputactions` with PowerShell `ConvertFrom-Json`.
+- Verified `Interact` action and F binding.
+- Verified Player prefab references for `AbilitySystem`, `IgniteAbility`, and `BurnAbility`.
+- Verified test scene tags, layers, colliders, and receiver component GUID references.
+- Attempted Unity batchmode verification with `Unity.com` while an Editor instance was open; blocked by project lock.
+- Retried Unity batchmode after the Editor closed. Unity reached `Mono: successfully reloaded assembly`; no `error CS`, compiler failure, or asset import failure was found in `Logs/Phase3Verify.log` or `Logs/Phase3VerifyRetry.log`.
+- Batchmode could not complete cleanly because Unity Licensing repeatedly timed out / disconnected.
+
+### Risk Level
+
+**Medium** — static checks and assembly reload look clean, but Unity licensing blocked clean batchmode exit and play-mode verification is still pending.
+
+### Next Recommended Action
+
+1. Open Unity Editor normally and confirm the Console is clear.
+2. Open `Assets/Scenes/PlayerTest.unity`, press Play, stand near `Test Igniteable`, and press F.
+3. Walk into `Test Burnable` and confirm it logs then destroys itself.
+4. If both pass with zero Console errors, mark Phase 3 steps 1-4 complete in `GOALS.md`.
+
+---
+
+## Codex Update
+
+**Date:** 2026-05-30
+**Agent:** Codex (targeted scene visibility fix)
+**Status:** Phase 3 test receivers made visible in `PlayerTest.unity`
+
+### Files Inspected
+
+| File | Notes |
+|------|-------|
+| `GOALS.md` | Confirmed Phase 3 still pending play-mode verification |
+| `HANDOVER.md` | Reviewed current Phase 3 handoff and appended this update |
+| `Assets/Scenes/PlayerTest.unity` | Confirmed `Test Igniteable` and `Test Burnable` existed but had no renderer components |
+| `Assets/Prefabs/Player/Player.prefab` | Used existing placeholder `SpriteRenderer` serialization as the scene reference |
+| `Assets/Art/Sprites/Player/PlayerPlaceholder.png.meta` | Confirmed placeholder sprite GUID used by the Player prefab |
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `Assets/Scenes/PlayerTest.unity` | Added tinted `SpriteRenderer` components to `Test Igniteable` and `Test Burnable` |
+| `HANDOVER.md` | Added this Codex update |
+
+### Summary of Findings
+
+- The objects appeared in the hierarchy but not visually because they only had `Transform`, trigger `BoxCollider2D`, and receiver scripts.
+- Both test receivers now use the existing player placeholder sprite so they are visible during Scene/Game testing.
+- `Test Igniteable` is orange and `Test Burnable` is red for quick distinction.
+- `GOALS.md` remains unchanged because Phase 3 still needs Unity play-mode verification.
+
+### Tests Performed
+
+- Verified `PlayerTest.unity` now contains `SpriteRenderer` components for both test receivers.
+- Verified both renderers reference the existing placeholder sprite GUID.
+- Unity play-mode verification was not run in this turn.
+
+### Risk Level
+
+**Low** — scene-only visual aid; collider, tag, layer, and ability receiver behavior were not changed.
+
+### Next Recommended Action
+
+1. Reopen or refresh `Assets/Scenes/PlayerTest.unity` in Unity.
+2. Confirm the orange `Test Igniteable` and red `Test Burnable` are visible.
+3. Press Play, test F on `Test Igniteable`, then walk into `Test Burnable`.

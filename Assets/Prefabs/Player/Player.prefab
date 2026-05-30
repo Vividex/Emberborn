@@ -15,6 +15,9 @@ GameObject:
   - component: {fileID: 95000}
   - component: {fileID: 114000}
   - component: {fileID: 114001}
+  - component: {fileID: 114002}
+  - component: {fileID: 114003}
+  - component: {fileID: 114004}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -211,6 +214,48 @@ MonoBehaviour:
   OnDeath:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &114002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27cb2983c43d4ba8a72f469ba716b947, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  unlockedAbilities: 3
+--- !u!114 &114003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e7b71259c594d90a26dcc5ba247d839, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inputActions: {fileID: -944628639613478452, guid: a4f86a2be6df42f4983b001f1213bb0c, type: 3}
+  interactableLayer:
+    serializedVersion: 2
+    m_Bits: 2048
+  interactionRadius: 1
+--- !u!114 &114004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76883edba5cd47e589c759e2bd3395b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &100001
 GameObject:
   m_ObjectHideFlags: 0
