@@ -741,3 +741,50 @@ In `PlayerTest.unity`, add two test objects to verify:
 1. Reopen or refresh `Assets/Scenes/PlayerTest.unity` in Unity.
 2. Confirm the orange `Test Igniteable` and red `Test Burnable` are visible.
 3. Press Play, test F on `Test Igniteable`, then walk into `Test Burnable`.
+
+---
+
+## Codex Update
+
+**Date:** 2026-05-30
+**Agent:** Codex (migration safety)
+**Status:** Prepared local repository for laptop migration
+
+### Files Inspected
+
+| File | Notes |
+|------|-------|
+| `GOALS.md` | Confirmed Phase 3 remains pending play-mode verification |
+| `HANDOVER.md` | Reviewed current handover state and appended this update |
+| `ProjectSettings/DynamicsManager.asset` | Confirmed pending Unity physics collision matrix change |
+| `ProjectSettings/ProjectSettings.asset` | Confirmed pending fullscreen mode setting change |
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `HANDOVER.md` | Added this migration safety update |
+| `ProjectSettings/DynamicsManager.asset` | Existing Unity collision matrix change prepared for commit |
+| `ProjectSettings/ProjectSettings.asset` | Existing fullscreen mode setting change prepared for commit |
+
+### Summary of Findings
+
+- The repository had no remote configured, so local commits were not protected by GitHub/GitLab/Bitbucket yet.
+- The only uncommitted files were Unity project settings.
+- A remote repository URL is still required before the project can be pushed from this machine.
+
+### Tests Performed
+
+- Checked `git status --short`.
+- Checked `git remote -v`.
+- Reviewed the pending project settings diff.
+
+### Risk Level
+
+**Low** — migration preparation only; no gameplay, scene, prefab, or script behavior changed.
+
+### Next Recommended Action
+
+1. Add a Git remote when the target repository URL is available.
+2. Push `master` to the remote.
+3. Restore or clone the project on the new laptop and open it with Unity `6000.4.9f1`.
