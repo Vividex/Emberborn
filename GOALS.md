@@ -29,10 +29,10 @@
 
 ## Phase 3: Fire Ability System
 
-- [ ] Design AbilitySystem component to manage unlocked abilities
-- [ ] Implement Ignite — interact with tagged Igniteable objects
-- [ ] Implement Burn — destroy Burnable obstacles on contact
-- [ ] Build interaction layer using Unity collision/trigger events
+- [x] Design AbilitySystem component to manage unlocked abilities
+- [x] Implement Ignite — interact with tagged Igniteable objects
+- [x] Implement Burn — destroy Burnable obstacles on contact
+- [x] Build interaction layer using Unity collision/trigger events
 
 ---
 

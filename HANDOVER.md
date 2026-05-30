@@ -788,3 +788,38 @@ In `PlayerTest.unity`, add two test objects to verify:
 1. Add a Git remote when the target repository URL is available.
 2. Push `master` to the remote.
 3. Restore or clone the project on the new laptop and open it with Unity `6000.4.9f1`.
+
+---
+
+## Claude Update
+
+**Date:** 2026-05-31
+**Agent:** Claude (architecture review / planning)
+**Status:** Phase 3 complete — Fire Ability System verified in play mode
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `GOALS.md` | Phase 3 all steps marked complete |
+| `HANDOVER.md` | This update |
+
+### Test Results
+
+| Test | Result |
+|------|--------|
+| Press F near Test Igniteable — Console log fires | Pass |
+| Walk into Test Burnable — destroys itself | Pass |
+| Unity Console errors | None |
+
+### Notes
+
+- `OnIgnitedEvent` and `OnBurnedEvent` are intentionally empty — they are hooks for future effects (particles, sound, puzzle logic). The Debug.Log confirms the ability pipeline works end-to-end.
+
+### Risk Level
+
+**Low** — all Phase 3 mechanics verified in play mode.
+
+### Next Recommended Action
+
+Hand off Phase 4 to Codex: Character Progression — ProgressionManager, form definitions (Emberling → Flamekin → Infernal Guardian → Phoenix), and stat scaling.
