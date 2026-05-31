@@ -874,7 +874,9 @@ public enum PlayerForm
     Emberling,
     Flamekin,
     InfernalGuardian,
-    Phoenix
+    TheUndying,   // Restore the Flame ending
+    Ashwalker     // Preserve the balance ending
+    // No transformation = player stays as InfernalGuardian (new age ending)
 }
 ```
 
@@ -886,7 +888,8 @@ public enum Milestone
     None,
     AshenForestComplete,
     FrozenWastesComplete,
-    HollowVolcanoComplete
+    SunkenForgeComplete,
+    HollowVolcanoComplete  // Triggers story choice, not a form change
 }
 ```
 
@@ -1096,12 +1099,17 @@ public void SetRange(float range)
 
 Create folder `Assets/ScriptableObjects/Forms/` and create four `FormDefinition` assets:
 
+Create the three milestone-gated forms now. The two final forms are defined here as assets but their unlock mechanism is deferred to StoryManager (Phase 11) — do not wire them to a Milestone.
+
 | Asset filename | form | requiredMilestone | maxHealth | moveSpeed | dashForce | jumpForce | abilityRange | unlockedAbilities |
 |---|---|---|---|---|---|---|---|---|
 | `Emberling.asset` | Emberling | None | 50 | 4 | 10 | 8 | 0.8 | Ignite \| Burn |
 | `Flamekin.asset` | Flamekin | AshenForestComplete | 100 | 5 | 12 | 10 | 1.0 | Ignite \| Burn |
 | `InfernalGuardian.asset` | InfernalGuardian | FrozenWastesComplete | 175 | 5.5 | 14 | 11 | 1.2 | Ignite \| Burn |
-| `Phoenix.asset` | Phoenix | HollowVolcanoComplete | 250 | 7 | 18 | 14 | 1.5 | Ignite \| Burn |
+| `TheUndying.asset` | TheUndying | *(story-gated — leave requiredMilestone as None for now)* | 250 | 7 | 18 | 14 | 1.5 | Ignite \| Burn |
+| `Ashwalker.asset` | Ashwalker | *(story-gated — leave requiredMilestone as None for now)* | 220 | 6 | 15 | 12 | 1.8 | Ignite \| Burn |
+
+Note: TheUndying and Ashwalker will be triggered by accumulated moral choices via StoryManager, not by Milestone. HollowVolcanoComplete was removed from the Milestone enum — that area's completion now feeds into the story choice rather than auto-promoting a form. Only wire the first three forms into ProgressionManager's `formDefinitions[]` array for now.
 
 ---
 
@@ -1110,7 +1118,8 @@ Create folder `Assets/ScriptableObjects/Forms/` and create four `FormDefinition`
 **Create `Assets/Prefabs/Managers/GameManager.prefab`:**
 - Empty GameObject named `GameManager`
 - Add `ProgressionManager` component
-- Wire `formDefinitions[]` with the four assets in milestone order: Emberling, Flamekin, InfernalGuardian, Phoenix
+- Wire `formDefinitions[]` with the three milestone-gated assets only: Emberling, Flamekin, InfernalGuardian
+- Do NOT wire TheUndying or Ashwalker here — those are unlocked by StoryManager in Phase 11
 
 **Update `Assets/Prefabs/Player/Player.prefab`:**
 - Add `FormController` component (no serialized fields — it resolves everything via `GetComponent`)
