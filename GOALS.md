@@ -48,6 +48,7 @@
 
 > Tile standard: 32×32px sprites at 32 PPU — 1 Unity unit per tile.
 > World architecture: additive scene loading over a persistent GameCore scene.
+> Implementation files for 5A/5B have been added; Unity Editor import/play-mode verification is pending because batchmode was blocked by an open Editor instance.
 
 ### 5A — Infrastructure
 - [ ] Create SaveManager — JSON save/load (checkpoint position, milestone, fragments, burned barriers, moral score)
@@ -127,7 +128,7 @@
 
 | Area | Status |
 |------|--------|
-| Ashen Forest | Not started |
+| Ashen Forest | Pipeline scenes added — verification pending |
 | Frozen Wastes | Not started |
 | Sunken Forge | Not started |
 | Hollow Volcano | Not started |

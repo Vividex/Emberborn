@@ -1287,6 +1287,76 @@ Close the open Unity Editor or let it finish importing, then verify the Console 
 
 ---
 
+## Codex Update
+
+**Date:** 2026-05-31
+**Agent:** Codex (targeted implementation)
+**Status:** Phase 5A/5B implementation files added — Unity import/play verification blocked by open Editor instance
+
+### Files Inspected
+
+| File | Notes |
+|------|-------|
+| `AGENTS.md` | Reviewed workflow, git, and no-silent-editing rules |
+| `GOALS.md` | Reviewed Phase 5 goals and added verification-pending note |
+| `HANDOVER.md` | Read Phase 5 handoff before implementation |
+| `Assets/Scripts/Abilities/Burnable.cs` | Reviewed existing burn behavior before adding persistence |
+| `Assets/Prefabs/Player/Player.prefab` | Checked existing Player prefab GUID and collider scale context |
+| `Assets/Prefabs/Managers/GameManager.prefab` | Used existing manager prefab in `GameCore.unity` |
+| `ProjectSettings/EditorBuildSettings.asset` | Updated Build Settings scene list |
+| `Library/PackageCache/com.unity.cinemachine@624f919d8cdd` | Checked installed Cinemachine 3 class names/API |
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `Assets/Scripts/Managers/SaveManager.cs` | Added JSON save/load singleton using `Application.persistentDataPath/save.json` |
+| `Assets/Scripts/Managers/SceneLoader.cs` | Added additive world-scene loading/unloading with fade and camera-confiner update |
+| `Assets/Scripts/World/SpawnPoint.cs` | Added spawn point marker |
+| `Assets/Scripts/World/SceneTransitionTrigger.cs` | Added additive scene transition trigger |
+| `Assets/Scripts/World/CheckpointTrigger.cs` | Added checkpoint save trigger and indicator color change |
+| `Assets/Scripts/World/FlameFragmentPickup.cs` | Added persistent Flame Fragment pickup |
+| `Assets/Scripts/World/CameraConfiner.cs` | Added per-room PolygonCollider2D camera bounds provider |
+| `Assets/Scripts/World/ParallaxLayer.cs` | Added simple camera-relative parallax layer |
+| `Assets/Scripts/Abilities/Burnable.cs` | Added `barrierId` and SaveManager persistence calls |
+| `Assets/Scenes/GameCore.unity` | Added persistent scene with Player, GameManager, SaveManager, SceneLoader, camera, virtual camera, and fade CanvasGroup |
+| `Assets/Scenes/AshenForest/AshenForest_Room1.unity` | Added spawn room with ground/platform, parallax layers, room transition, and camera confiner |
+| `Assets/Scenes/AshenForest/AshenForest_Room2.unity` | Added burn-gated barrier with `ashen_barrier_01`, bidirectional transitions, spawn points, and camera confiner |
+| `Assets/Scenes/AshenForest/AshenForest_Room3.unity` | Added Flame Fragment `fragment_ashen_01`, checkpoint, dead end, return transition, and camera confiner |
+| `ProjectSettings/EditorBuildSettings.asset` | Set `GameCore.unity` as index 0 and added all three Ashen Forest room scenes |
+| `GOALS.md` | Added Phase 5 implementation/verification-pending note and updated Ashen Forest world-area status |
+| `HANDOVER.md` | Added this update |
+
+### Summary of Findings
+
+- Cinemachine package is version 3.x; scripts use the installed `Unity.Cinemachine` namespace while preserving the handoff's virtual-camera architecture.
+- `PlayerTest.unity` was intentionally not modified.
+- Phase 2-4 scripts were intentionally not modified, except the requested targeted `Burnable.cs` persistence addition.
+- The existing Player CapsuleCollider2D remains at its prior prefab dimensions; no player prefab changes were made in this pass to avoid expanding beyond the requested script/scene scope.
+- New room scenes use placeholder SpriteRenderer/Collider2D geometry rather than final tile art; art pass remains future work.
+- Existing untracked `Assets/_Recovery/` and `story.md` were intentionally left untouched.
+
+### Tests Performed
+
+- Verified new script and scene references with `rg`.
+- Verified Build Settings contains `GameCore.unity` first, followed by the three Ashen Forest scenes.
+- Verified `AshenForest_Room2` contains `barrierId: ashen_barrier_01`.
+- Verified `AshenForest_Room3` contains `fragmentId: fragment_ashen_01`.
+- Attempted Unity batchmode import/compile with `Logs/Phase5Verify.log`; Unity aborted because another Unity instance already had `C:\GameForge\Emberborn` open.
+
+### Risk Level
+
+**Medium** — implementation files are present, but Unity import/compile and play-mode transition testing have not been completed. The hand-authored scene YAML should be opened/imported in Unity before treating Phase 5 as verified.
+
+### Next Recommended Action
+
+1. Close the existing Unity Editor instance or let it import the new assets.
+2. Open `Assets/Scenes/GameCore.unity`, check the Console, and save any Unity-upgraded scene serialization.
+3. Press Play from `GameCore.unity` and test Room 1 → Room 2 → Room 3 transitions, persistent barrier burn, checkpoint save, and fragment pickup.
+4. Mark Phase 5A/5B checklist items complete in `GOALS.md` after Editor/play-mode verification passes.
+
+---
+
 ## Claude Update
 
 **Date:** 2026-05-31
