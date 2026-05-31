@@ -1902,6 +1902,59 @@ Use `parallaxFactor` 0.2f (far), 0.5f (mid), 0.8f (near) on the three background
 - Existing warnings remain from `SceneLoader.cs` obsolete Unity object-finding APIs and package/editor test assemblies.
 - Full play-mode verification still requires opening `GameCore.unity`, moving Room 2 -> Room 1, and pressing F9 in Play Mode.
 
+---
+
+## Claude Update
+
+**Date:** 2026-06-01
+**Agent:** Claude (architecture review / planning)
+**Status:** Phase 5 play-mode verified by user — one outstanding fix before marking complete
+
+### Play-Mode Verification Results (user-confirmed)
+
+| Test | Result |
+|------|--------|
+| Room transitions (Room 1 → 2 → 3) | Pass — smooth, no flicker |
+| Burn barrier (Room 2) | Pass — destroyed on contact |
+| Checkpoint save (Room 3) | Pass — game correctly resumed from checkpoint on next launch |
+| Camera tracking | Pass |
+| Debug HUD visible | Pass |
+| Parallax background layers | Pass |
+| Flame Fragment (Room 3) | Fail — platform too high to reach with Emberling jump force |
+| Room 1 right-side spawn (return from Room 2) | Pending — Codex fix committed, not yet play-verified |
+| F9 clear save | Pending — committed, not yet play-verified |
+
+### Outstanding Fix — FOR CODEX (next session)
+
+**Room 3: Flame Fragment platform is too high.**
+
+With Emberling's `jumpForce = 8f` and `gravityScale = 2`, maximum jump height is ~1.63 Unity units (~1.6 tiles). The fragment platform is currently 4 tiles high — unreachable. Float does not add upward force; it only slows descent.
+
+In `Assets/Scenes/AshenForest/AshenForest_Room3.unity`, lower the fragment platform to **2 tiles above the ground floor**. Move the `FlameFragmentPickup` object down to sit on top of the lowered platform. The platform should be reachable with a standard jump. No other files need changing.
+
+### Files Changed This Session
+
+| File | Change |
+|------|--------|
+| `Assets/Scripts/Managers/SceneLoader.cs` | Fixed Cinemachine 3.x API — `CinemachineVirtualCamera` → `CinemachineCamera`, updated target assignment |
+| `Assets/Scripts/Abilities/Burnable.cs` | Added colour coding (red) and solid collider validation warning |
+| `Assets/Scripts/Abilities/Igniteable.cs` | Added colour coding (orange) |
+| `Assets/Scripts/World/CheckpointTrigger.cs` | Added colour coding (dim yellow → bright yellow on activation) |
+| `Assets/Scripts/World/FlameFragmentPickup.cs` | Added colour coding (gold) |
+| `Assets/Scripts/Managers/ProgressionManager.cs` | Removed `DontDestroyOnLoad` — GameCore handles persistence |
+| `story.md` | Created — full story structure, characters, dialogue, cutscene directions, moral score system, three endings |
+
+### Risk Level
+
+**Low** — Phase 5 core systems verified in play-mode. One level-design fix pending, two Codex fixes awaiting play-verification.
+
+### Next Recommended Action
+
+1. Hand off the Room 3 platform fix to Codex (spec above)
+2. Play-verify Room 1 right-side spawn and F9 reset
+3. Once fragment is collectible, mark all Phase 5 items complete in `GOALS.md`
+4. Plan Phase 6: Enemy & Combat System
+
 ### Risk Level
 
 **Low** — targeted scene spawn/transition data and debug-only HUD input.
