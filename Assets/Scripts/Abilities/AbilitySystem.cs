@@ -13,6 +13,8 @@ public sealed class AbilitySystem : MonoBehaviour
 {
     [SerializeField] private Ability unlockedAbilities = Ability.Ignite | Ability.Burn;
 
+    public Ability UnlockedAbilities => unlockedAbilities;
+
     public bool IsUnlocked(Ability ability)
     {
         return (unlockedAbilities & ability) == ability;

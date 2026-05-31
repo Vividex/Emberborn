@@ -1796,3 +1796,66 @@ Use `parallaxFactor` 0.2f (far), 0.5f (mid), 0.8f (near) on the three background
 2. Open `Assets/Scenes/GameCore.unity`, check the Console, and save any Unity-upgraded scene serialization.
 3. Press Play from `GameCore.unity` and test Room 1 -> Room 2 -> Room 3 transitions, persistent barrier burn, checkpoint save, and fragment pickup.
 4. Mark Phase 5A/5B checklist items complete in `GOALS.md` after Editor/play-mode verification passes.
+
+---
+
+## Codex Update
+
+**Date:** 2026-05-31
+**Agent:** Codex (focused fix pass)
+**Status:** GameCore camera reference, Ashen Forest parallax, and debug HUD patch applied; play-mode visual verification still pending
+
+### Files Inspected
+
+| File | Notes |
+|------|-------|
+| `AGENTS.md` | Reviewed workflow, no-silent-editing, handover, and git rules |
+| `GOALS.md` | Reviewed Phase 5 status; intentionally left unchanged per request |
+| `HANDOVER.md` | Read current Phase 5 context and appended this update |
+| `Assets/Scripts/Managers/SceneLoader.cs` | Confirmed serialized camera field type is `Unity.Cinemachine.CinemachineCamera` and runtime target assignment is already present |
+| `Assets/Scripts/Abilities/AbilitySystem.cs` | Confirmed existing unlocked abilities storage before adding the HUD getter |
+| `Assets/Scripts/Core/HealthComponent.cs` | Confirmed `CurrentHealth` and `MaxHealth` getters used by the debug HUD |
+| `Assets/Scenes/GameCore.unity` | Checked SceneLoader, virtual camera, and UI wiring |
+| `Assets/Scenes/AshenForest/AshenForest_Room1.unity` | Checked existing parallax layers |
+| `Assets/Scenes/AshenForest/AshenForest_Room2.unity` | Checked existing barrier fix and missing parallax layers |
+| `Assets/Scenes/AshenForest/AshenForest_Room3.unity` | Checked missing parallax layers |
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `Assets/Scripts/Abilities/AbilitySystem.cs` | Added `UnlockedAbilities` public getter for debug HUD display |
+| `Assets/Scripts/UI/DebugHUD.cs` | Added top-left debug HUD script for form, health, and unlocked abilities |
+| `Assets/Scripts/UI/DebugHUD.cs.meta` | Added stable Unity metadata for the new script |
+| `Assets/Scenes/GameCore.unity` | Rewired the virtual camera component serialization to `CinemachineCamera`; added Canvas/TMP debug labels; wired `DebugHUD`; moved fade control to a dedicated fade overlay so HUD remains visible after fade-in |
+| `Assets/Scenes/AshenForest/AshenForest_Room1.unity` | Replaced parallax sprites with built-in white square sprite, set requested colours, scale, and negative Z positions |
+| `Assets/Scenes/AshenForest/AshenForest_Room2.unity` | Added Far/Mid/Near parallax layers with requested sprites, colours, scale, and negative Z positions |
+| `Assets/Scenes/AshenForest/AshenForest_Room3.unity` | Added Far/Mid/Near parallax layers with requested sprites, colours, scale, and negative Z positions |
+| `HANDOVER.md` | Added this focused fix pass note |
+
+### Summary of Findings
+
+- `SceneLoader.cs` already used `CinemachineCamera`, but `GameCore.unity` still serialized the VirtualCamera component with the old CinemachineVirtualCamera script GUID. The component now uses the CinemachineCamera GUID and `Target`/`Lens` serialization.
+- Room 1 already had parallax objects using the player placeholder sprite. Rooms 2 and 3 had no parallax objects in the file, so matching Far/Mid/Near layers were added.
+- The original `fadeCanvas` reference was on the UI root CanvasGroup; that would fade the debug HUD to zero alpha after startup. A dedicated `Fade Overlay` child now owns the fade CanvasGroup, and SceneLoader references that instead.
+- `GOALS.md` was intentionally not modified, as requested. Phase 5 remains pending until full play-mode verification passes.
+- Existing unrelated dirty/untracked files remained untouched, including `ProjectSettings/ProjectSettings.asset`, `Assets/_Recovery/`, and `ProjectSettings/SceneTemplateSettings.json`.
+
+### Tests Performed
+
+- Ran Unity batchmode import/compile twice:
+  - `Logs/FocusedFixVerify.log`
+  - `Logs/FocusedFixVerify2.log`
+- Script compilation completed successfully in batchmode.
+- Existing warnings remain from `SceneLoader.cs` obsolete Unity object-finding APIs and package/editor test assemblies; no new C# compile error was observed in the verification logs.
+- Full interactive play-mode verification was not performed from Codex. The requested visual checks still need the Unity Editor Game view: camera tracking, parallax colour distinction, and HUD display.
+
+### Risk Level
+
+**Medium** — scripts compile, but scene YAML changes for UI/TMP/Cinemachine and the visual HUD/parallax requirements should still be opened and verified in the Unity Editor.
+
+### Next Recommended Action
+
+1. Open `Assets/Scenes/GameCore.unity` in Unity and confirm the Console is clean apart from known warnings.
+2. Press Play from `GameCore.unity` and verify the camera tracks the Player, the three Ashen Forest rooms show distinct parallax colours, and the debug HUD displays form/health/abilities in the top-left.
+3. Leave `GOALS.md` Phase 5 items pending until that play-mode verification passes.
