@@ -131,8 +131,61 @@ Long ago, the fire spirits nearly destroyed the world through unchecked expansio
 
 The player eventually discovers that restoring the Flame completely may be the wrong choice.
 
-The ending becomes a choice:
+The ending becomes a choice, and the player's final form reflects it:
 
-Restore the Flame.
-Preserve the balance.
-Let the world enter a new age.
+---
+
+Restore the Flame → The Undying
+
+You become the Eternal Flame itself — a humanoid of pure white-gold fire.
+Absolute power. The cycle continues.
+The game has been quietly asking whether that power is wise.
+
+---
+
+Preserve the balance → Ashwalker
+
+Fire and ash coexist within you.
+Neither triumphant nor defeated.
+A sustainable, fragmented world.
+
+---
+
+Let the world enter a new age → No transformation
+
+Rather than restoring or claiming the Flame, you distribute it —
+seeding warmth into every living thing, every creature, every area you have touched.
+The Eternal Flame does not return as a monument. It dissolves into the world itself.
+Fire spirits as a species may fade. Warmth survives in a different form.
+The Frost King gets his wish. The world gets warmth anyway. Neither side wins entirely.
+
+You remain as Infernal Guardian. This is not diminishment.
+You were offered greater power and chose not to take it.
+That is the point.
+
+---
+
+The final form is not a reward. It is a reflection of who you became.
+
+---
+
+Moral choices accumulate throughout the game — dialogue options, how you treat
+enemies, which NPCs you help, what you spare and what you burn.
+These feed into which endings are available, not just a single final decision.
+
+---
+
+Post-Game
+
+After any ending the world remains explorable, reflecting your choice:
+restored flame, ashen balance, or distributed warmth.
+
+New Game+ carries forward your abilities. NPCs have new dialogue
+acknowledging what you know — the Frost King's first meeting reads
+differently when you understand what he was protecting.
+
+Epilogue vignettes resolve each supporting character's arc
+(Cinder, Bramble, Frost King, Ash Mother) under the ending you chose.
+
+The third ending unlocks a hidden conversation with Bramble,
+who distrusted fire all game, and now finally accepts you.
