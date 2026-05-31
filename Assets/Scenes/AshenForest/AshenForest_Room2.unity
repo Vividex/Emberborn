@@ -329,7 +329,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   targetScene: AshenForest_Room1
-  targetSpawnPointId: room1_entry
+  targetSpawnPointId: room1_right
 --- !u!1 &4100
 GameObject:
   serializedVersion: 6

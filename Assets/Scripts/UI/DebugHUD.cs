@@ -20,6 +20,13 @@ public sealed class DebugHUD : MonoBehaviour
 
     private void Update()
     {
+        if (Input.GetKeyDown(KeyCode.F9))
+        {
+            SaveManager.Instance.ClearSave();
+            UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+            Debug.Log("Save cleared — reloading from Room 1.");
+        }
+
         if (ProgressionManager.Instance != null && formLabel != null)
             formLabel.text = $"Form: {ProgressionManager.Instance.CurrentForm?.form}";
 
@@ -27,6 +34,6 @@ public sealed class DebugHUD : MonoBehaviour
             healthLabel.text = $"HP: {playerHealth.CurrentHealth:0}/{playerHealth.MaxHealth:0}";
 
         if (abilitySystem != null && abilitiesLabel != null)
-            abilitiesLabel.text = $"Abilities: {abilitySystem.UnlockedAbilities}";
+            abilitiesLabel.text = $"Abilities: {abilitySystem.UnlockedAbilities} | F9: clear save & restart";
     }
 }

@@ -1859,3 +1859,55 @@ Use `parallaxFactor` 0.2f (far), 0.5f (mid), 0.8f (near) on the three background
 1. Open `Assets/Scenes/GameCore.unity` in Unity and confirm the Console is clean apart from known warnings.
 2. Press Play from `GameCore.unity` and verify the camera tracks the Player, the three Ashen Forest rooms show distinct parallax colours, and the debug HUD displays form/health/abilities in the top-left.
 3. Leave `GOALS.md` Phase 5 items pending until that play-mode verification passes.
+
+---
+
+## Codex Update
+
+**Date:** 2026-06-01
+**Agent:** Codex (targeted fix)
+**Status:** Room 1 return spawn and debug clear-save input added
+
+### Files Inspected
+
+| File | Notes |
+|------|-------|
+| `AGENTS.md` | Reviewed workflow and no-silent-editing rules |
+| `GOALS.md` | Reviewed current Phase 5 verification-pending status |
+| `HANDOVER.md` | Reviewed latest Phase 5 notes before appending this update |
+| `Assets/Scenes/AshenForest/AshenForest_Room1.unity` | Located existing `room1_entry` spawn and room dimensions |
+| `Assets/Scenes/AshenForest/AshenForest_Room2.unity` | Located left-edge transition back to Room 1 |
+| `Assets/Scripts/UI/DebugHUD.cs` | Reviewed current HUD update flow before adding F9 clear-save input |
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `Assets/Scenes/AshenForest/AshenForest_Room1.unity` | Added `Spawn room1_right` at `{x: 28, y: 0.5, z: 0}` with `spawnId: room1_right` |
+| `Assets/Scenes/AshenForest/AshenForest_Room2.unity` | Changed Room 1 return transition target spawn from `room1_entry` to `room1_right` |
+| `Assets/Scripts/UI/DebugHUD.cs` | Added F9 clear-save/reload input and appended the F9 instruction to the abilities HUD line |
+| `HANDOVER.md` | Added this targeted fix note |
+
+### Summary of Findings
+
+- Room 1's existing left spawn is at `{x: 2, y: 0.5, z: 0}`; the new right spawn mirrors it at `{x: 28, y: 0.5, z: 0}` in the 30-unit-wide room.
+- The Room 2 left-edge transition now returns to `room1_right`, so walking left out of Room 2 should place the player near Room 1's right side instead of the original start.
+- The F9 clear-save control calls `SaveManager.Instance.ClearSave()`, reloads build scene index `0`, and logs the requested message.
+- Existing unrelated dirty/untracked files were intentionally not modified: `ProjectSettings/ProjectSettings.asset`, `Assets/_Recovery/`, and `ProjectSettings/SceneTemplateSettings.json`.
+
+### Tests Performed
+
+- Ran Unity batchmode import/compile with `Logs/Room1SpawnF9Verify.log`.
+- `Assembly-CSharp` compiled successfully; Room 1 and Room 2 scene imports completed.
+- Existing warnings remain from `SceneLoader.cs` obsolete Unity object-finding APIs and package/editor test assemblies.
+- Full play-mode verification still requires opening `GameCore.unity`, moving Room 2 -> Room 1, and pressing F9 in Play Mode.
+
+### Risk Level
+
+**Low** — targeted scene spawn/transition data and debug-only HUD input.
+
+### Next Recommended Action
+
+1. Press Play from `GameCore.unity`.
+2. Walk from Room 2 back into Room 1 and confirm the player appears at `room1_right`.
+3. Press F9 and confirm the save clears, scene index 0 reloads, and the player restarts from Room 1.
