@@ -21,7 +21,6 @@ public sealed class ProgressionManager : MonoBehaviour
         }
 
         Instance = this;
-        DontDestroyOnLoad(gameObject);
         CurrentForm = FormForMilestone(Milestone.None);
     }
 
