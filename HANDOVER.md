@@ -822,7 +822,7 @@ In `PlayerTest.unity`, add two test objects to verify:
 
 ### Next Recommended Action
 
-Hand off Phase 4 to Codex: Character Progression — ProgressionManager, form definitions (Emberling → Flamekin → Infernal Guardian → Phoenix), and stat scaling.
+Hand off Phase 4 to Codex: Character Progression — ProgressionManager, form definitions (Emberling → Flamekin → Infernal Guardian → The Undying / Ashwalker), and stat scaling.
 
 ---
 
@@ -928,7 +928,7 @@ public sealed class ProgressionManager : MonoBehaviour
 {
     public static ProgressionManager Instance { get; private set; }
 
-    [SerializeField] private FormDefinition[] formDefinitions; // 4 entries, ordered by milestone
+    [SerializeField] private FormDefinition[] formDefinitions; // milestone-gated forms only, ordered by milestone
 
     public Milestone CurrentMilestone { get; private set; } = Milestone.None;
     public FormDefinition CurrentForm { get; private set; }
@@ -1097,7 +1097,7 @@ public void SetRange(float range)
 
 ### ScriptableObject Assets to Create
 
-Create folder `Assets/ScriptableObjects/Forms/` and create four `FormDefinition` assets:
+Create folder `Assets/ScriptableObjects/Forms/` and create five `FormDefinition` assets:
 
 Create the three milestone-gated forms now. The two final forms are defined here as assets but their unlock mechanism is deferred to StoryManager (Phase 11) — do not wire them to a Milestone.
 
@@ -1109,7 +1109,7 @@ Create the three milestone-gated forms now. The two final forms are defined here
 | `TheUndying.asset` | TheUndying | *(story-gated — leave requiredMilestone as None for now)* | 250 | 7 | 18 | 14 | 1.5 | Ignite \| Burn |
 | `Ashwalker.asset` | Ashwalker | *(story-gated — leave requiredMilestone as None for now)* | 220 | 6 | 15 | 12 | 1.8 | Ignite \| Burn |
 
-Note: TheUndying and Ashwalker will be triggered by accumulated moral choices via StoryManager, not by Milestone. HollowVolcanoComplete was removed from the Milestone enum — that area's completion now feeds into the story choice rather than auto-promoting a form. Only wire the first three forms into ProgressionManager's `formDefinitions[]` array for now.
+Note: TheUndying and Ashwalker will be triggered by accumulated moral choices via StoryManager, not by Milestone. `HollowVolcanoComplete` remains in the `Milestone` enum for story progress tracking but should not auto-promote a form. Only wire the first three forms into ProgressionManager's `formDefinitions[]` array for now.
 
 ---
 
@@ -1194,8 +1194,8 @@ Note: TheUndying and Ashwalker will be triggered by accumulated moral choices vi
 | `Assets/Scripts/Core/HealthComponent.cs` | Added `SetMaxHealth()` with optional full heal |
 | `Assets/Scripts/Abilities/AbilitySystem.cs` | Added `SetUnlockedAbilities()` |
 | `Assets/Scripts/Abilities/IgniteAbility.cs` | Added `SetRange()` |
-| `Assets/ScriptableObjects/Forms/*.asset` | Added Emberling, Flamekin, InfernalGuardian, and Phoenix form assets |
-| `Assets/Prefabs/Managers/GameManager.prefab` | Added GameManager prefab wired to all four form assets |
+| `Assets/ScriptableObjects/Forms/*.asset` | Initially added Emberling, Flamekin, InfernalGuardian, and Phoenix form assets; roster corrected in the following Codex update |
+| `Assets/Prefabs/Managers/GameManager.prefab` | Initially added GameManager prefab wired to four form assets; wiring corrected in the following Codex update |
 | `Assets/Prefabs/Player/Player.prefab` | Added `FormController` |
 | `Assets/Scenes/PlayerTest.unity` | Added GameManager prefab instance and right-side progression trigger |
 | `GOALS.md` | Marked Phase 4 goals complete |
@@ -1228,3 +1228,59 @@ Note: TheUndying and Ashwalker will be triggered by accumulated moral choices vi
 1. Open `Assets/Scenes/PlayerTest.unity` in Unity and press Play.
 2. Confirm starting Emberling stats apply, then walk right into `Progression Test Trigger` and confirm Flamekin stats apply with health refill.
 3. Commit Phase 4 once play-mode validation passes.
+
+---
+
+## Codex Update
+
+**Date:** 2026-05-31
+**Agent:** Codex (targeted correction)
+**Status:** Phase 4 form roster corrected to revised spec — Unity batchmode blocked by open Editor instance
+
+### Files Inspected
+
+| File | Notes |
+|------|-------|
+| `AGENTS.md` | Reviewed workflow and git rules before editing |
+| `GOALS.md` | Confirmed Phase 4 was already marked complete and updated form roster wording |
+| `HANDOVER.md` | Reviewed Phase 4 handoff and stale Phoenix references |
+| `Assets/Scripts/Core/PlayerForm.cs` | Confirmed prior enum still used Phoenix |
+| `Assets/Scripts/Core/Milestone.cs` | Confirmed prior enum was missing `SunkenForgeComplete` |
+| `Assets/Prefabs/Managers/GameManager.prefab` | Confirmed previous prefab wired four forms including Phoenix |
+| `Assets/ScriptableObjects/Forms/` | Confirmed previous form assets included Phoenix and not the two story-gated forms |
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `Assets/Scripts/Core/PlayerForm.cs` | Replaced `Phoenix` with `TheUndying` and `Ashwalker` |
+| `Assets/Scripts/Core/Milestone.cs` | Added `SunkenForgeComplete`; retained `HollowVolcanoComplete` per latest Codex prompt |
+| `Assets/ScriptableObjects/Forms/Phoenix.asset` | Removed obsolete Phoenix form asset |
+| `Assets/ScriptableObjects/Forms/TheUndying.asset` | Added story-gated form asset with `requiredMilestone: None` |
+| `Assets/ScriptableObjects/Forms/Ashwalker.asset` | Added story-gated form asset with `requiredMilestone: None` |
+| `Assets/Prefabs/Managers/GameManager.prefab` | Reduced `formDefinitions[]` to Emberling, Flamekin, and InfernalGuardian only |
+| `GOALS.md` | Updated Phase 4 form roster wording |
+| `HANDOVER.md` | Corrected stale Phase 4 handoff text and added this update |
+
+### Summary of Findings
+
+- The previously committed Phase 4 implementation used the earlier Phoenix roster.
+- Runtime hooks (`FormDefinition`, `ProgressionManager`, `FormController`, and setter methods) already matched the revised spec and were intentionally not changed.
+- `TheUndying` and `Ashwalker` now exist as assets but are not wired into `ProgressionManager`, leaving their unlock path for Phase 11 StoryManager.
+- Existing untracked `Assets/_Recovery/` files were intentionally left untouched.
+
+### Tests Performed
+
+- Verified revised form asset values with `rg`.
+- Verified active scripts/assets no longer reference `Phoenix` or the old Phoenix asset GUID.
+- Verified active scripts/assets include `TheUndying`, `Ashwalker`, `SunkenForgeComplete`, and `HollowVolcanoComplete`.
+- Verified `GameManager.prefab` `formDefinitions[]` contains only Emberling, Flamekin, and InfernalGuardian.
+- Attempted Unity batchmode import/compile with `Logs/Phase4RosterVerify.log`; Unity aborted because another Unity instance already had `C:\GameForge\Emberborn` open.
+
+### Risk Level
+
+**Low-Medium** — correction is limited to enum values, ScriptableObject assets, manager prefab wiring, and docs, but Unity import/compile could not run while the project was open in another Editor instance.
+
+### Next Recommended Action
+
+Close the open Unity Editor or let it finish importing, then verify the Console is clear and commit the Phase 4 roster correction if clean.

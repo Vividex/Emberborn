@@ -38,7 +38,7 @@
 
 ## Phase 4: Character Progression
 
-- [x] Define progression stages: Emberling → Flamekin → Infernal Guardian → Phoenix
+- [x] Define progression stages: Emberling → Flamekin → Infernal Guardian → The Undying / Ashwalker
 - [x] Create ProgressionManager to gate forms behind story milestones
 - [x] Set up stat scaling (health, damage, ability range) per form
 
