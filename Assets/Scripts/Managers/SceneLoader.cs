@@ -9,7 +9,7 @@ public sealed class SceneLoader : MonoBehaviour
 
     [SerializeField] private CanvasGroup fadeCanvas;
     [SerializeField] private float fadeDuration = 0.4f;
-    [SerializeField] private CinemachineVirtualCamera virtualCamera;
+    [SerializeField] private CinemachineCamera virtualCamera;
 
     public string CurrentWorldScene { get; private set; }
 
@@ -28,8 +28,11 @@ public sealed class SceneLoader : MonoBehaviour
 
         if (virtualCamera != null && playerTransform != null)
         {
-            virtualCamera.Follow = playerTransform;
-            virtualCamera.LookAt = playerTransform;
+            virtualCamera.Target = new CameraTarget
+            {
+                TrackingTarget = playerTransform,
+                LookAtTarget   = playerTransform
+            };
         }
     }
 

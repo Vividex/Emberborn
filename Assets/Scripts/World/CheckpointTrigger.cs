@@ -6,6 +6,12 @@ public sealed class CheckpointTrigger : MonoBehaviour
 
     private bool activated;
 
+    private void Awake()
+    {
+        if (TryGetComponent(out SpriteRenderer sr))
+            sr.color = new Color(0.8f, 0.8f, 0f); // dim yellow — brightens on activation
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (activated || !other.CompareTag("Player"))
