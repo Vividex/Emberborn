@@ -46,10 +46,21 @@
 
 ## Phase 5: Level & World Design
 
-- [ ] Build tileset pipeline for each world area (Ashen Forest first)
-- [ ] Create a Scene per world area with SceneManager transitions
-- [ ] Set up Cinemachine 2D camera with confiner
-- [ ] Implement background parallax layers
+> Tile standard: 32×32px sprites at 32 PPU — 1 Unity unit per tile.
+> World architecture: additive scene loading over a persistent GameCore scene.
+
+### 5A — Infrastructure
+- [ ] Create SaveManager — JSON save/load (checkpoint position, milestone, fragments, burned barriers, moral score)
+- [ ] Create GameCore.unity — persistent scene (Player, Managers, Camera, UI)
+- [ ] Create SceneLoader — additive load/unload with fade transition
+- [ ] Create SceneTransitionTrigger, SpawnPoint, CheckpointTrigger, FlameFragmentPickup
+- [ ] Set up Cinemachine 2D camera with per-room CameraConfiner
+- [ ] Implement background parallax layers (3 layers: far, mid, near)
+
+### 5B — Ashen Forest Pipeline (3 rooms)
+- [ ] Room 1: player spawn, parallax background, transition to Room 2
+- [ ] Room 2: Burn-gated barrier (persistent burn state), transitions both directions
+- [ ] Room 3: Flame Fragment collectible, Checkpoint, dead end — validates full pipeline end-to-end
 
 ---
 

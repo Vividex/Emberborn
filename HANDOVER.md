@@ -1284,3 +1284,445 @@ Note: TheUndying and Ashwalker will be triggered by accumulated moral choices vi
 ### Next Recommended Action
 
 Close the open Unity Editor or let it finish importing, then verify the Console is clear and commit the Phase 4 roster correction if clean.
+
+---
+
+## Claude Update
+
+**Date:** 2026-05-31
+**Agent:** Claude (architecture review / planning)
+**Status:** Phase 5 designed — world architecture confirmed, Codex spec written
+
+### Files Inspected
+
+| File | Notes |
+|------|-------|
+| `GOALS.md` | Updated Phase 5 to reflect Metroidvania architecture and 5A/5B split |
+| `Assets/Scripts/` | Surveyed existing scripts — no SceneLoader, SaveManager, or world scripts exist yet |
+| `Assets/Scenes/` | Only `PlayerTest.unity` exists |
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `GOALS.md` | Phase 5 rewritten — 5A infrastructure + 5B Ashen Forest pipeline, tile standard noted |
+| `HANDOVER.md` | This update + Phase 5 spec below |
+
+### Design Decisions Locked
+
+- **Additive scene loading** — persistent `GameCore.unity` + world scenes load/unload on top
+- **32×32px tiles at 32 PPU** — 1 Unity unit per tile
+- **Three-room Ashen Forest pipeline** — validates full system before building real content
+- **SaveManager added** — JSON to `Application.persistentDataPath/save.json`; tracks checkpoint, milestones, fragments, burned barriers, moral score
+
+### Risk Level
+
+**Low** — planning only, no files modified.
+
+---
+
+## Phase 5 Handoff — FOR CODEX
+
+**Task:** Implement the world architecture (5A) and Ashen Forest pipeline rooms (5B). Additive only — do not modify PlayerController, HealthComponent, AbilitySystem, or any Phase 3/4 scripts except Burnable.cs (one targeted addition noted below).
+
+---
+
+### Tile Standard
+
+All Tilemap sprites: **32×32px, 32 PPU**. Grid cell size: **(1, 1, 0)** — 1 Unity unit per tile. Verify the existing Player prefab's CapsuleCollider2D fits approximately 0.5 units wide × 1 unit tall. Adjust collider dimensions if the player is disproportionate to tile scale.
+
+---
+
+## 5A — Infrastructure
+
+### New Script — `Assets/Scripts/Managers/SaveManager.cs`
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+public sealed class SaveManager : MonoBehaviour
+{
+    public static SaveManager Instance { get; private set; }
+    public SaveData Data { get; private set; }
+
+    private string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        Instance = this;
+        Data = LoadFromDisk() ?? new SaveData();
+    }
+
+    public void Save() =>
+        File.WriteAllText(SavePath, JsonUtility.ToJson(Data, true));
+
+    public void ClearSave() { Data = new SaveData(); Save(); }
+
+    public void RecordCheckpoint(string scene, float x, float y)
+    {
+        Data.currentScene = scene;
+        Data.spawnX = x;
+        Data.spawnY = y;
+        Save();
+    }
+
+    public bool IsFragmentCollected(string id) => Data.collectedFragmentIds.Contains(id);
+    public void RecordFragmentCollected(string id) { Data.collectedFragmentIds.Add(id); Save(); }
+
+    public bool IsBarrierBurned(string id) => Data.burnedBarrierIds.Contains(id);
+    public void RecordBarrierBurned(string id) { Data.burnedBarrierIds.Add(id); Save(); }
+
+    public void AddMoralScore(int delta) => Data.moralScore += delta; // saved at next checkpoint
+
+    private SaveData LoadFromDisk()
+    {
+        if (!File.Exists(SavePath)) return null;
+        try { return JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath)); }
+        catch { return null; }
+    }
+}
+
+[Serializable]
+public class SaveData
+{
+    public string currentScene = "AshenForest_Room1";
+    public float spawnX;
+    public float spawnY;
+    public Milestone currentMilestone = Milestone.None;
+    public int moralScore;
+    public List<string> collectedFragmentIds = new();
+    public List<string> burnedBarrierIds = new();
+}
+```
+
+---
+
+### New Script — `Assets/Scripts/Managers/SceneLoader.cs`
+
+```csharp
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public sealed class SceneLoader : MonoBehaviour
+{
+    public static SceneLoader Instance { get; private set; }
+
+    [SerializeField] private CanvasGroup fadeCanvas;
+    [SerializeField] private float fadeDuration = 0.4f;
+    [SerializeField] private CinemachineVirtualCamera virtualCamera;
+
+    public string CurrentWorldScene { get; private set; }
+
+    private Transform playerTransform;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        Instance = this;
+        playerTransform = GameObject.FindGameObjectWithTag("Player")?.transform;
+    }
+
+    private void Start() => StartCoroutine(LoadFromSave());
+
+    public void TransitionTo(string sceneName, string spawnPointId) =>
+        StartCoroutine(DoTransition(sceneName, spawnPointId, useSpawnPoint: true));
+
+    private IEnumerator LoadFromSave()
+    {
+        var data = SaveManager.Instance.Data;
+        yield return StartCoroutine(DoLoad(data.currentScene));
+        if (playerTransform != null)
+            playerTransform.position = new Vector3(data.spawnX, data.spawnY, 0f);
+        yield return FadeIn();
+    }
+
+    private IEnumerator DoTransition(string sceneName, string spawnPointId, bool useSpawnPoint)
+    {
+        yield return FadeOut();
+        yield return DoLoad(sceneName);
+        if (useSpawnPoint)
+        {
+            SpawnPoint sp = FindSpawnPoint(spawnPointId);
+            if (sp != null && playerTransform != null)
+                playerTransform.position = sp.transform.position;
+        }
+        yield return FadeIn();
+    }
+
+    private IEnumerator DoLoad(string sceneName)
+    {
+        if (!string.IsNullOrEmpty(CurrentWorldScene))
+            yield return SceneManager.UnloadSceneAsync(CurrentWorldScene);
+        yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+        CurrentWorldScene = sceneName;
+        UpdateCameraConfiner();
+    }
+
+    private void UpdateCameraConfiner()
+    {
+        if (virtualCamera == null) return;
+        var confiner = Object.FindFirstObjectByType<CameraConfiner>();
+        if (confiner == null) return;
+        var c = virtualCamera.GetComponent<Cinemachine.CinemachineConfiner2D>();
+        if (c != null) c.m_BoundingShape2D = confiner.BoundingShape;
+    }
+
+    private SpawnPoint FindSpawnPoint(string id)
+    {
+        foreach (var sp in Object.FindObjectsByType<SpawnPoint>(FindObjectsSortMode.None))
+            if (sp.spawnId == id) return sp;
+        return null;
+    }
+
+    private IEnumerator FadeOut() => Fade(0f, 1f);
+    private IEnumerator FadeIn()  => Fade(1f, 0f);
+
+    private IEnumerator Fade(float from, float to)
+    {
+        float t = 0f;
+        fadeCanvas.alpha = from;
+        while (t < fadeDuration)
+        {
+            t += Time.deltaTime;
+            fadeCanvas.alpha = Mathf.Lerp(from, to, t / fadeDuration);
+            yield return null;
+        }
+        fadeCanvas.alpha = to;
+    }
+}
+```
+
+**Note:** `CinemachineVirtualCamera` and `Cinemachine.CinemachineConfiner2D` require `using Cinemachine;` — add it at the top of the file.
+
+---
+
+### New Script — `Assets/Scripts/World/SpawnPoint.cs`
+
+```csharp
+using UnityEngine;
+public sealed class SpawnPoint : MonoBehaviour
+{
+    public string spawnId;
+}
+```
+
+---
+
+### New Script — `Assets/Scripts/World/SceneTransitionTrigger.cs`
+
+```csharp
+using UnityEngine;
+public sealed class SceneTransitionTrigger : MonoBehaviour
+{
+    [SerializeField] private string targetScene;
+    [SerializeField] private string targetSpawnPointId;
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+            SceneLoader.Instance.TransitionTo(targetScene, targetSpawnPointId);
+    }
+}
+```
+
+---
+
+### New Script — `Assets/Scripts/World/CheckpointTrigger.cs`
+
+```csharp
+using UnityEngine;
+public sealed class CheckpointTrigger : MonoBehaviour
+{
+    [SerializeField] private SpriteRenderer indicator;
+    private bool activated;
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (activated || !other.CompareTag("Player")) return;
+        activated = true;
+        SaveManager.Instance.RecordCheckpoint(
+            SceneLoader.Instance.CurrentWorldScene,
+            other.transform.position.x,
+            other.transform.position.y
+        );
+        if (indicator != null) indicator.color = Color.yellow;
+    }
+}
+```
+
+---
+
+### New Script — `Assets/Scripts/World/FlameFragmentPickup.cs`
+
+```csharp
+using UnityEngine;
+public sealed class FlameFragmentPickup : MonoBehaviour
+{
+    [SerializeField] private string fragmentId;
+
+    private void Awake()
+    {
+        if (SaveManager.Instance.IsFragmentCollected(fragmentId))
+            Destroy(gameObject);
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (!other.CompareTag("Player")) return;
+        SaveManager.Instance.RecordFragmentCollected(fragmentId);
+        Destroy(gameObject);
+    }
+}
+```
+
+---
+
+### New Script — `Assets/Scripts/World/CameraConfiner.cs`
+
+```csharp
+using UnityEngine;
+[RequireComponent(typeof(PolygonCollider2D))]
+public sealed class CameraConfiner : MonoBehaviour
+{
+    public PolygonCollider2D BoundingShape => GetComponent<PolygonCollider2D>();
+}
+```
+
+---
+
+### Modification to Existing Script — `Assets/Scripts/Abilities/Burnable.cs`
+
+Add persistent burn state. Burnable objects with a `barrierId` stay burned across room reloads.
+
+Add `[SerializeField] private string barrierId;` field.
+
+Modify `Awake` (add if not present):
+```csharp
+private void Awake()
+{
+    if (!string.IsNullOrEmpty(barrierId) && SaveManager.Instance.IsBarrierBurned(barrierId))
+        Destroy(gameObject);
+}
+```
+
+Modify `OnBurned()` — before `Destroy(gameObject)`:
+```csharp
+if (!string.IsNullOrEmpty(barrierId))
+    SaveManager.Instance.RecordBarrierBurned(barrierId);
+```
+
+---
+
+### New Scene — `Assets/Scenes/GameCore.unity`
+
+Create a new scene. Add the following GameObjects:
+
+| GameObject | Components |
+|---|---|
+| `Main Camera` | Camera, CinemachineBrain |
+| `VirtualCamera` | CinemachineVirtualCamera (Follow + LookAt: Player tag), CinemachineConfiner2D |
+| `Player` | Player prefab instance |
+| `GameManager` | GameManager prefab instance (ProgressionManager) |
+| `SaveManager` | SaveManager.cs |
+| `SceneLoader` | SceneLoader.cs — wire fadeCanvas and virtualCamera references |
+| `UI` | Canvas (Screen Space Overlay), black Image child (CanvasGroup for fade), placeholder HUD text |
+
+Set `Build Settings` to load `GameCore.unity` first (index 0). Add all world scenes to Build Settings.
+
+---
+
+## 5B — Ashen Forest Rooms
+
+All rooms: 32×32px tilemap, Grid cell (1,1,0). Use solid placeholder tiles (coloured squares are fine — art comes later). Each room needs a `CameraConfiner` (PolygonCollider2D tracing the room bounds, set to trigger, not used for physics).
+
+---
+
+### `Assets/Scenes/AshenForest/AshenForest_Room1.unity`
+
+Layout (~30 tiles wide × 12 tiles tall):
+- Flat ground with one elevated platform (4 tiles wide, 3 tiles high)
+- `SpawnPoint` id `"room1_entry"` — left side, 2 tiles from left wall, 1 tile above ground
+- `SceneTransitionTrigger` — right edge, targetScene `"AshenForest_Room2"`, targetSpawnPointId `"room2_left"`
+- Parallax background: 3 child GameObjects with SpriteRenderer (placeholder gradient sprites) at Z offsets, each with a `ParallaxLayer.cs` component (see below)
+- `CameraConfiner` PolygonCollider2D tracing room interior
+
+---
+
+### `Assets/Scenes/AshenForest/AshenForest_Room2.unity`
+
+Layout (~25 tiles wide × 12 tiles tall):
+- Ground platform with a gap mid-room
+- Burnable barrier (BoxCollider2D trigger + Burnable.cs, barrierId `"ashen_barrier_01"`) blocking centre path — 3 tiles wide, fills room height
+- `SpawnPoint` id `"room2_left"` — left side, 1 tile above ground
+- `SpawnPoint` id `"room2_right"` — right side, 1 tile above ground
+- `SceneTransitionTrigger` left edge → `"AshenForest_Room1"`, spawnId `"room1_entry"`
+- `SceneTransitionTrigger` right edge → `"AshenForest_Room3"`, spawnId `"room3_entry"`
+- `CameraConfiner`
+
+---
+
+### `Assets/Scenes/AshenForest/AshenForest_Room3.unity`
+
+Layout (~20 tiles wide × 12 tiles tall):
+- Ground with elevated platform in centre (6 tiles wide, 4 tiles up)
+- `FlameFragmentPickup` on top of platform, fragmentId `"fragment_ashen_01"`, BoxCollider2D trigger
+- `CheckpointTrigger` near room entry (2 tiles from left wall), with `SpriteRenderer` indicator set to grey (turns yellow on activation)
+- `SpawnPoint` id `"room3_entry"` — left side, 1 tile above ground
+- Right wall is solid — dead end
+- `SceneTransitionTrigger` left edge → `"AshenForest_Room2"`, spawnId `"room2_right"`
+- `CameraConfiner`
+
+---
+
+### New Script — `Assets/Scripts/World/ParallaxLayer.cs`
+
+```csharp
+using UnityEngine;
+public sealed class ParallaxLayer : MonoBehaviour
+{
+    [SerializeField] private float parallaxFactor = 0.5f;
+    private Transform cam;
+    private Vector3 lastCamPos;
+
+    private void Start()
+    {
+        cam = Camera.main.transform;
+        lastCamPos = cam.position;
+    }
+
+    private void LateUpdate()
+    {
+        Vector3 delta = cam.position - lastCamPos;
+        transform.position += new Vector3(delta.x * parallaxFactor, delta.y * parallaxFactor, 0f);
+        lastCamPos = cam.position;
+    }
+}
+```
+
+Use `parallaxFactor` 0.2f (far), 0.5f (mid), 0.8f (near) on the three background layers.
+
+---
+
+### After Implementation
+
+- Set `GameCore.unity` as scene index 0 in Build Settings. Add all three AshenForest scenes.
+- Press Play from `GameCore.unity`
+- Verify: Room 1 loads, player spawns at `room1_entry`, parallax scrolls
+- Walk right — Room 2 loads, Room 1 unloads, player at `room2_left`
+- Walk into Burn barrier without Burn ability — blocked
+- If form is Flamekin+ (has Burn) — barrier burns, stays burned on room reload (test by re-entering room)
+- Continue right — Room 3 loads, checkpoint activates (turns yellow), fragment collected
+- Walk left — back through Room 2, Room 1, verify transitions work both directions
+- Check `Application.persistentDataPath/save.json` — confirm fragment and checkpoint data written
+- Zero Console errors
+- Mark Phase 5A and 5B items complete in `GOALS.md`
+- Update `HANDOVER.md`
+
+### Risk Level
+
+**Medium** — introduces additive scene loading and save system. Existing `PlayerTest.unity` and all Phase 2–4 scripts are untouched. The only modification to an existing script is the targeted Burnable.cs addition.
