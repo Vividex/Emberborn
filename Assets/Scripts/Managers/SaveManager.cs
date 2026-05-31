@@ -96,8 +96,8 @@ public sealed class SaveManager : MonoBehaviour
 public class SaveData
 {
     public string currentScene = "AshenForest_Room1";
-    public float spawnX;
-    public float spawnY;
+    public float spawnX = 2f;
+    public float spawnY = 0.5f;
     public Milestone currentMilestone = Milestone.None;
     public int moralScore;
     public List<string> collectedFragmentIds = new();

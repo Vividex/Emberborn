@@ -25,6 +25,12 @@ public sealed class SceneLoader : MonoBehaviour
 
         Instance = this;
         playerTransform = GameObject.FindGameObjectWithTag("Player")?.transform;
+
+        if (virtualCamera != null && playerTransform != null)
+        {
+            virtualCamera.Follow = playerTransform;
+            virtualCamera.LookAt = playerTransform;
+        }
     }
 
     private void Start()
