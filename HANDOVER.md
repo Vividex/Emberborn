@@ -823,3 +823,328 @@ In `PlayerTest.unity`, add two test objects to verify:
 ### Next Recommended Action
 
 Hand off Phase 4 to Codex: Character Progression — ProgressionManager, form definitions (Emberling → Flamekin → Infernal Guardian → Phoenix), and stat scaling.
+
+---
+
+## Claude Update
+
+**Date:** 2026-05-31
+**Agent:** Claude (architecture review / planning)
+**Status:** Phase 4 designed — handing off to Codex
+
+### Files Inspected
+
+| File | Notes |
+|------|-------|
+| `Assets/Scripts/Player/PlayerController.cs` | MoveSpeed/DashForce/JumpForce are private consts — must become runtime fields |
+| `Assets/Scripts/Core/HealthComponent.cs` | Needs `SetMaxHealth()` method added |
+| `Assets/Scripts/Abilities/AbilitySystem.cs` | Needs `SetUnlockedAbilities()` method added |
+| `Assets/Scripts/Abilities/IgniteAbility.cs` | `interactionRadius` is already a `[SerializeField]` — needs a public setter |
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `HANDOVER.md` | This update |
+
+### Design Decisions Made
+
+- **Full heal on form transition** — evolution fully restores health (approved by user)
+- **ScriptableObject-driven forms** — `FormDefinition` assets allow designer tweaking without recompile
+- **ProgressionManager is a decoupled singleton** — fires `OnFormChanged` event; knows nothing about Player
+- **Visual form transitions deferred** — `OnFormChanged` provides the hook; sprites/particles are Phase 5/polish
+
+### Risk Level
+
+**Low** — planning only, no files modified.
+
+---
+
+## Phase 4 Handoff — FOR CODEX
+
+**Task:** Implement Character Progression. This is additive — the only modifications to existing files are small, targeted additions listed explicitly below. Do not change any other existing logic.
+
+---
+
+### New Enum File — `Assets/Scripts/Core/PlayerForm.cs`
+
+```csharp
+public enum PlayerForm
+{
+    Emberling,
+    Flamekin,
+    InfernalGuardian,
+    Phoenix
+}
+```
+
+### New Enum File — `Assets/Scripts/Core/Milestone.cs`
+
+```csharp
+public enum Milestone
+{
+    None,
+    AshenForestComplete,
+    FrozenWastesComplete,
+    HollowVolcanoComplete
+}
+```
+
+---
+
+### New Script — `Assets/Scripts/Core/FormDefinition.cs`
+
+ScriptableObject. One asset per form.
+
+```csharp
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "FormDefinition", menuName = "Emberborn/Form Definition")]
+public sealed class FormDefinition : ScriptableObject
+{
+    public PlayerForm form;
+    public Milestone requiredMilestone;
+    public float maxHealth;
+    public float moveSpeed;
+    public float dashForce;
+    public float jumpForce;
+    public float abilityRange;
+    public Ability unlockedAbilities;
+}
+```
+
+---
+
+### New Script — `Assets/Scripts/Managers/ProgressionManager.cs`
+
+```csharp
+using System;
+using UnityEngine;
+
+public sealed class ProgressionManager : MonoBehaviour
+{
+    public static ProgressionManager Instance { get; private set; }
+
+    [SerializeField] private FormDefinition[] formDefinitions; // 4 entries, ordered by milestone
+
+    public Milestone CurrentMilestone { get; private set; } = Milestone.None;
+    public FormDefinition CurrentForm { get; private set; }
+
+    public event Action<FormDefinition> OnFormChanged;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+        CurrentForm = FormForMilestone(Milestone.None);
+    }
+
+    public void UnlockMilestone(Milestone milestone)
+    {
+        if (milestone <= CurrentMilestone) return;
+        CurrentMilestone = milestone;
+        FormDefinition newForm = FormForMilestone(CurrentMilestone);
+        if (newForm != CurrentForm)
+        {
+            CurrentForm = newForm;
+            OnFormChanged?.Invoke(CurrentForm);
+        }
+    }
+
+    private FormDefinition FormForMilestone(Milestone milestone)
+    {
+        FormDefinition best = null;
+        foreach (FormDefinition fd in formDefinitions)
+        {
+            if (fd.requiredMilestone <= milestone)
+            {
+                if (best == null || fd.requiredMilestone > best.requiredMilestone)
+                    best = fd;
+            }
+        }
+        return best;
+    }
+}
+```
+
+---
+
+### New Script — `Assets/Scripts/Player/FormController.cs`
+
+```csharp
+using UnityEngine;
+
+[RequireComponent(typeof(PlayerController))]
+[RequireComponent(typeof(HealthComponent))]
+[RequireComponent(typeof(AbilitySystem))]
+public sealed class FormController : MonoBehaviour
+{
+    private PlayerController playerController;
+    private HealthComponent healthComponent;
+    private AbilitySystem abilitySystem;
+
+    private void Awake()
+    {
+        playerController = GetComponent<PlayerController>();
+        healthComponent  = GetComponent<HealthComponent>();
+        abilitySystem    = GetComponent<AbilitySystem>();
+    }
+
+    private void OnEnable()
+    {
+        if (ProgressionManager.Instance != null)
+        {
+            ProgressionManager.Instance.OnFormChanged += ApplyForm;
+            ApplyForm(ProgressionManager.Instance.CurrentForm);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (ProgressionManager.Instance != null)
+            ProgressionManager.Instance.OnFormChanged -= ApplyForm;
+    }
+
+    private void ApplyForm(FormDefinition form)
+    {
+        if (form == null) return;
+        playerController.ApplyFormStats(form.moveSpeed, form.dashForce, form.jumpForce);
+        healthComponent.SetMaxHealth(form.maxHealth, fullHeal: true);
+        abilitySystem.SetUnlockedAbilities(form.unlockedAbilities);
+        GetComponent<IgniteAbility>()?.SetRange(form.abilityRange);
+    }
+}
+```
+
+---
+
+### Modifications to Existing Scripts
+
+#### `Assets/Scripts/Player/PlayerController.cs`
+
+Change the three private consts to private fields (preserving default values):
+
+```csharp
+// BEFORE:
+private const float MoveSpeed = 5f;
+private const float DashForce = 12f;
+private const float JumpForce = 10f;
+
+// AFTER:
+private float moveSpeed = 5f;
+private float dashForce = 12f;
+private float jumpForce = 10f;
+```
+
+Update all internal usages to lowercase (`MoveSpeed` → `moveSpeed`, `DashForce` → `dashForce`, `JumpForce` → `jumpForce`).
+
+Add this public method:
+
+```csharp
+public void ApplyFormStats(float speed, float dash, float jump)
+{
+    moveSpeed = speed;
+    dashForce = dash;
+    jumpForce = jump;
+}
+```
+
+#### `Assets/Scripts/Core/HealthComponent.cs`
+
+Add this public method:
+
+```csharp
+public void SetMaxHealth(float newMax, bool fullHeal = false)
+{
+    if (newMax <= 0f) return;
+    float ratio = fullHeal ? 1f : currentHealth / maxHealth;
+    maxHealth = newMax;
+    currentHealth = Mathf.Clamp(maxHealth * ratio, 0f, maxHealth);
+}
+```
+
+#### `Assets/Scripts/Abilities/AbilitySystem.cs`
+
+Add this public method:
+
+```csharp
+public void SetUnlockedAbilities(Ability abilities)
+{
+    unlockedAbilities = abilities;
+}
+```
+
+#### `Assets/Scripts/Abilities/IgniteAbility.cs`
+
+Add this public method:
+
+```csharp
+public void SetRange(float range)
+{
+    interactionRadius = range;
+}
+```
+
+---
+
+### ScriptableObject Assets to Create
+
+Create folder `Assets/ScriptableObjects/Forms/` and create four `FormDefinition` assets:
+
+| Asset filename | form | requiredMilestone | maxHealth | moveSpeed | dashForce | jumpForce | abilityRange | unlockedAbilities |
+|---|---|---|---|---|---|---|---|---|
+| `Emberling.asset` | Emberling | None | 50 | 4 | 10 | 8 | 0.8 | Ignite \| Burn |
+| `Flamekin.asset` | Flamekin | AshenForestComplete | 100 | 5 | 12 | 10 | 1.0 | Ignite \| Burn |
+| `InfernalGuardian.asset` | InfernalGuardian | FrozenWastesComplete | 175 | 5.5 | 14 | 11 | 1.2 | Ignite \| Burn |
+| `Phoenix.asset` | Phoenix | HollowVolcanoComplete | 250 | 7 | 18 | 14 | 1.5 | Ignite \| Burn |
+
+---
+
+### Prefabs and Scene
+
+**Create `Assets/Prefabs/Managers/GameManager.prefab`:**
+- Empty GameObject named `GameManager`
+- Add `ProgressionManager` component
+- Wire `formDefinitions[]` with the four assets in milestone order: Emberling, Flamekin, InfernalGuardian, Phoenix
+
+**Update `Assets/Prefabs/Player/Player.prefab`:**
+- Add `FormController` component (no serialized fields — it resolves everything via `GetComponent`)
+
+**Update `Assets/Scenes/PlayerTest.unity`:**
+- Add `GameManager` prefab instance
+- Add a `ProgressionTestTrigger` zone:
+  - `BoxCollider2D` (trigger), tag `Untagged`, layer `Default`
+  - Attach a small inline script `Assets/Scripts/Debug/ProgressionTestTrigger.cs`:
+    ```csharp
+    using UnityEngine;
+    public sealed class ProgressionTestTrigger : MonoBehaviour
+    {
+        [SerializeField] private Milestone milestone = Milestone.AshenForestComplete;
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            if (other.CompareTag("Player"))
+                ProgressionManager.Instance?.UnlockMilestone(milestone);
+        }
+    }
+    ```
+  - Place it to the right of the player spawn so walking right triggers Emberling → Flamekin
+
+---
+
+### After Implementation
+
+- Open `PlayerTest.unity`, press Play
+- Verify starting form is Emberling (health 50, slower movement)
+- Walk right into the trigger zone — confirm Flamekin stats apply (health refills to 100, movement feels faster)
+- Check Console — zero errors
+- Mark Phase 4 steps 1–3 complete in `GOALS.md`
+- Update `HANDOVER.md`
+
+### Risk Level
+
+**Medium** — modifies three existing scripts. Changes are additive (new methods, field type change from const to var). No existing behaviour is removed.
