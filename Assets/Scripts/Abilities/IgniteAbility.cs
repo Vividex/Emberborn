@@ -66,6 +66,11 @@ public sealed class IgniteAbility : MonoBehaviour
         }
     }
 
+    public void SetRange(float range)
+    {
+        interactionRadius = range;
+    }
+
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;

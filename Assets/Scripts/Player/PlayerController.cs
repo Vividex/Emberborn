@@ -5,9 +5,9 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Animator))]
 public sealed class PlayerController : MonoBehaviour
 {
-    private const float MoveSpeed = 5f;
-    private const float JumpForce = 10f;
-    private const float DashForce = 12f;
+    private float moveSpeed = 5f;
+    private float jumpForce = 10f;
+    private float dashForce = 12f;
     private const float DashDuration = 0.2f;
     private const float DashCooldown = 1f;
     private const float FloatGravity = 0.3f;
@@ -79,7 +79,7 @@ public sealed class PlayerController : MonoBehaviour
 
         if (jumpAction.WasPressedThisFrame() && isGrounded && !isDashing)
         {
-            rb.AddForce(Vector2.up * JumpForce, ForceMode2D.Impulse);
+            rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
         }
     }
 
@@ -112,7 +112,7 @@ public sealed class PlayerController : MonoBehaviour
             facingDirection = moveX > 0f ? 1 : -1;
         }
 
-        rb.linearVelocity = new Vector2(moveX * MoveSpeed, rb.linearVelocity.y);
+        rb.linearVelocity = new Vector2(moveX * moveSpeed, rb.linearVelocity.y);
     }
 
     private void ApplyFloat()
@@ -138,7 +138,7 @@ public sealed class PlayerController : MonoBehaviour
         dashEndTime = Time.time + DashDuration;
         nextDashTime = Time.time + DashCooldown;
         rb.gravityScale = 0f;
-        rb.linearVelocity = new Vector2(facingDirection * DashForce, 0f);
+        rb.linearVelocity = new Vector2(facingDirection * dashForce, 0f);
     }
 
     private void EndDash()
@@ -156,6 +156,13 @@ public sealed class PlayerController : MonoBehaviour
         }
 
         isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+    }
+
+    public void ApplyFormStats(float speed, float dash, float jump)
+    {
+        moveSpeed = speed;
+        dashForce = dash;
+        jumpForce = jump;
     }
 
     private void UpdateAnimator()

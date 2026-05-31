@@ -45,6 +45,18 @@ public sealed class HealthComponent : MonoBehaviour
         currentHealth = Mathf.Min(currentHealth + amount, maxHealth);
     }
 
+    public void SetMaxHealth(float newMax, bool fullHeal = false)
+    {
+        if (newMax <= 0f)
+        {
+            return;
+        }
+
+        float ratio = fullHeal ? 1f : currentHealth / maxHealth;
+        maxHealth = newMax;
+        currentHealth = Mathf.Clamp(maxHealth * ratio, 0f, maxHealth);
+    }
+
     public void Die()
     {
         if (IsDead)

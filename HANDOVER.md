@@ -1148,3 +1148,74 @@ Create folder `Assets/ScriptableObjects/Forms/` and create four `FormDefinition`
 ### Risk Level
 
 **Medium** — modifies three existing scripts. Changes are additive (new methods, field type change from const to var). No existing behaviour is removed.
+
+---
+
+## Codex Update
+
+**Date:** 2026-05-31
+**Agent:** Codex (targeted implementation)
+**Status:** Phase 4 Character Progression implemented — Unity batchmode import/compile verified
+
+### Files Inspected
+
+| File | Notes |
+|------|-------|
+| `AGENTS.md` | Reviewed workflow rules before editing |
+| `GOALS.md` | Reviewed Phase 4 state and marked Phase 4 goals complete after implementation |
+| `HANDOVER.md` | Read Phase 4 handoff and appended this update |
+| `Assets/Scripts/Player/PlayerController.cs` | Updated runtime movement/jump/dash stats to support form scaling |
+| `Assets/Scripts/Core/HealthComponent.cs` | Added max-health scaling hook |
+| `Assets/Scripts/Abilities/AbilitySystem.cs` | Added unlocked-abilities setter |
+| `Assets/Scripts/Abilities/IgniteAbility.cs` | Added interaction range setter |
+| `Assets/Prefabs/Player/Player.prefab` | Added `FormController` component |
+| `Assets/Scenes/PlayerTest.unity` | Added GameManager prefab instance and progression test trigger |
+
+### Files Changed
+
+| File | Change |
+|------|--------|
+| `Assets/Scripts/Core/PlayerForm.cs` | Added player form enum |
+| `Assets/Scripts/Core/Milestone.cs` | Added story milestone enum |
+| `Assets/Scripts/Core/FormDefinition.cs` | Added ScriptableObject definition for form stats and unlocks |
+| `Assets/Scripts/Managers/ProgressionManager.cs` | Added singleton milestone/form progression manager |
+| `Assets/Scripts/Player/FormController.cs` | Added Player component that applies current form stats |
+| `Assets/Scripts/Debug/ProgressionTestTrigger.cs` | Added test trigger for unlocking a milestone in `PlayerTest` |
+| `Assets/Scripts/Player/PlayerController.cs` | Converted move/dash/jump constants to fields and added `ApplyFormStats()` |
+| `Assets/Scripts/Core/HealthComponent.cs` | Added `SetMaxHealth()` with optional full heal |
+| `Assets/Scripts/Abilities/AbilitySystem.cs` | Added `SetUnlockedAbilities()` |
+| `Assets/Scripts/Abilities/IgniteAbility.cs` | Added `SetRange()` |
+| `Assets/ScriptableObjects/Forms/*.asset` | Added Emberling, Flamekin, InfernalGuardian, and Phoenix form assets |
+| `Assets/Prefabs/Managers/GameManager.prefab` | Added GameManager prefab wired to all four form assets |
+| `Assets/Prefabs/Player/Player.prefab` | Added `FormController` |
+| `Assets/Scenes/PlayerTest.unity` | Added GameManager prefab instance and right-side progression trigger |
+| `GOALS.md` | Marked Phase 4 goals complete |
+| `HANDOVER.md` | Added this update |
+
+### Summary of Findings
+
+- `PlayerController` stat values are now runtime fields while preserving previous defaults until a form is applied.
+- `ProgressionManager` starts at `Milestone.None`, resolves Emberling, and raises `OnFormChanged` when a newer milestone unlocks a stronger form.
+- `FormController` applies movement, dash, jump, max health with full heal, unlocked abilities, and Ignite range.
+- `PlayerTest.unity` now includes a GameManager instance plus a trigger to the right of spawn that unlocks `AshenForestComplete`, moving Emberling to Flamekin.
+- Existing untracked `Assets/_Recovery/` files were intentionally left untouched.
+
+### Tests Performed
+
+- Ran `rg` checks for old constant usages and new setter references.
+- Verified serialized GUID references for new scripts, form assets, Player prefab, GameManager prefab, and PlayerTest scene.
+- Verified the four `FormDefinition` asset values match the Phase 4 handoff table.
+- Ran Unity batchmode import/compile:
+  - Command: Unity `6000.4.9f1` with `-quit -batchmode -projectPath C:\GameForge\Emberborn`
+  - Log: `Logs/Phase4Verify.log`
+  - Result: exit code 0, `Application.AssetDatabase Initial Refresh End`, no `error CS`, no asset import failure, no compiler-error marker.
+
+### Risk Level
+
+**Low-Medium** — code imports and compiles cleanly, but hands-on play-mode validation of movement feel and health refill was not performed from the terminal.
+
+### Next Recommended Action
+
+1. Open `Assets/Scenes/PlayerTest.unity` in Unity and press Play.
+2. Confirm starting Emberling stats apply, then walk right into `Progression Test Trigger` and confirm Flamekin stats apply with health refill.
+3. Commit Phase 4 once play-mode validation passes.

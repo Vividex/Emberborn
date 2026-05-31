@@ -17,4 +17,9 @@ public sealed class AbilitySystem : MonoBehaviour
     {
         return (unlockedAbilities & ability) == ability;
     }
+
+    public void SetUnlockedAbilities(Ability abilities)
+    {
+        unlockedAbilities = abilities;
+    }
 }
